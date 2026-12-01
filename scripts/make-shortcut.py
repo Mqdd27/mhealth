@@ -70,27 +70,31 @@ def columns(prefix, uid, name):
     ]
 
 
-u = {k: str(uuid.uuid4()).upper() for k in ["server", "token", "steps", "sleep", "post"]}
+u = {k: str(uuid.uuid4()).upper() for k in ["server", "token", "steps", "sleep"]}
+
+
+def post(*fields):
+    return {"WFWorkflowActionIdentifier": "is.workflow.actions.downloadurl", "WFWorkflowActionParameters": {
+        "WFURL": text(out(u["server"], "Server"), "/api/ingest"),
+        "WFHTTPMethod": "POST",
+        "WFHTTPBodyType": "JSON",
+        "ShowHeaders": True,
+        "WFHTTPHeaders": dictionary(field("Authorization", text("Bearer ", out(u["token"], "Token")))),
+        "WFJSONValues": dictionary(field("via", text("Shortcuts")), *fields),
+    }}
+
+
+# Steps are sent before sleep is queried: Find Health Samples raises "No Samples Found" when there is
+# no sleep data, which stops the shortcut, and Shortcuts has no try/catch. This way steps always land.
 actions = [
     {"WFWorkflowActionIdentifier": "is.workflow.actions.gettext",
      "WFWorkflowActionParameters": {"UUID": u["server"], "CustomOutputName": "Server", "WFTextActionText": SERVER}},
     {"WFWorkflowActionIdentifier": "is.workflow.actions.gettext",
      "WFWorkflowActionParameters": {"UUID": u["token"], "CustomOutputName": "Token", "WFTextActionText": "PASTE_INGEST_TOKEN"}},
     find_health(u["steps"], "Steps", "Steps", group_by="Hour"),
+    post(*columns("steps", u["steps"], "Steps")),
     find_health(u["sleep"], "Sleep", "Sleep Analysis"),
-    {"WFWorkflowActionIdentifier": "is.workflow.actions.downloadurl", "WFWorkflowActionParameters": {
-        "UUID": u["post"],
-        "WFURL": text(out(u["server"], "Server"), "/api/ingest"),
-        "WFHTTPMethod": "POST",
-        "WFHTTPBodyType": "JSON",
-        "ShowHeaders": True,
-        "WFHTTPHeaders": dictionary(field("Authorization", text("Bearer ", out(u["token"], "Token")))),
-        "WFJSONValues": dictionary(field("via", text("Shortcuts")),
-                                   *columns("steps", u["steps"], "Steps"),
-                                   *columns("sleep", u["sleep"], "Sleep")),
-    }},
-    {"WFWorkflowActionIdentifier": "is.workflow.actions.showresult",
-     "WFWorkflowActionParameters": {"Text": text(out(u["post"], "Contents of URL"))}},
+    post(*columns("sleep", u["sleep"], "Sleep")),
 ]
 
 shortcut = {
