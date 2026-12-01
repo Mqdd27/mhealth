@@ -23,6 +23,15 @@ cd web && npm run dev           # Vite di :5173, /api di-proxy ke :8080
 
 Test: `make test`.
 
+## Docker
+
+Image `scratch` sekitar 15 MB, jalan sebagai non-root, data di volume `/data`.
+
+```sh
+echo "INGEST_TOKEN=$(openssl rand -hex 24)" > .env   # tambah NAME, AUTH_USER, AUTH_PASS kalau perlu
+docker compose up -d --build
+```
+
 Env vars:
 
 | Var | Default | Fungsi |

@@ -3,3 +3,7 @@ mhealth.db*
 web/node_modules/
 web/dist/
 .impeccable/hook.cache.json
+.env
+PRODUCT.md
+DESIGN.md
+.impeccable/
