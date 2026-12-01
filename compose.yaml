@@ -1,0 +1,18 @@
+services:
+  mhealth:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - mhealth-data:/data
+    environment:
+      INGEST_TOKEN: ${INGEST_TOKEN:?set INGEST_TOKEN in .env}
+      NAME: ${NAME:-Owner}
+      STEP_GOAL: ${STEP_GOAL:-10000}
+      SLEEP_GOAL_MIN: ${SLEEP_GOAL_MIN:-480}
+      AUTH_USER: ${AUTH_USER:-}
+      AUTH_PASS: ${AUTH_PASS:-}
+
+volumes:
+  mhealth-data:

@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T09:30:00+07:00",
+  "title": "Design System: MHealth",
+  "extensions": {
+    "colorMeta": {
+      "primary": { "role": "primary", "displayName": "Notebook Blue", "tonalRamp": ["#1e3a8a", "#1e40af", "#1d4ed8", "#2563eb", "#60a5fa", "#93c5fd", "#bfdbfe", "#eff6ff"] },
+      "primary-hover": { "role": "primary", "displayName": "Pressed Blue" },
+      "primary-soft": { "role": "primary", "displayName": "Blue Wash" },
+      "sleep": { "role": "secondary", "displayName": "Night Violet", "tonalRamp": ["#4c1d95", "#6d28d9", "#7c3aed", "#8b5cf6", "#a78bfa", "#c4b5fd", "#ede9fe", "#f5f3ff"] },
+      "sleep-soft": { "role": "secondary", "displayName": "Lavender Haze" },
+      "sleep-wash": { "role": "secondary", "displayName": "Violet Wash" },
+      "stage-deep": { "role": "secondary", "displayName": "Deep Indigo" },
+      "stage-core": { "role": "secondary", "displayName": "Core Lilac" },
+      "stage-rem": { "role": "secondary", "displayName": "REM Sky", "tonalRamp": ["#0c4a6e", "#0369a1", "#0284c7", "#0ea5e9", "#38bdf8", "#7dd3fc", "#bae6fd", "#f0f9ff"] },
+      "stage-awake": { "role": "secondary", "displayName": "Awake Coral", "tonalRamp": ["#881337", "#be123c", "#e11d48", "#f43f5e", "#fb7185", "#fda4af", "#fecdd3", "#fff1f2"] },
+      "steps": { "role": "tertiary", "displayName": "Stride Amber", "tonalRamp": ["#78350f", "#b45309", "#d97706", "#f59e0b", "#fbbf24", "#fcd34d", "#fde68a", "#fffbeb"] },
+      "steps-soft": { "role": "tertiary", "displayName": "Pale Amber" },
+      "steps-wash": { "role": "tertiary", "displayName": "Amber Wash" },
+      "paper": { "role": "neutral", "displayName": "Cool Paper", "tonalRamp": ["#0f172a", "#334155", "#475569", "#64748b", "#94a3b8", "#e2e8f0", "#f1f5f9", "#f8fafc"] },
+      "card": { "role": "neutral", "displayName": "Sheet White" },
+      "border": { "role": "neutral", "displayName": "Hairline" },
+      "rule": { "role": "neutral", "displayName": "Rule" },
+      "ink": { "role": "neutral", "displayName": "Ink" },
+      "ink-2": { "role": "neutral", "displayName": "Slate" },
+      "muted": { "role": "neutral", "displayName": "Muted" },
+      "faint": { "role": "neutral", "displayName": "Faint" },
+      "trend-up": { "role": "neutral", "displayName": "Trend Green" },
+      "trend-down": { "role": "neutral", "displayName": "Trend Red" },
+      "status-ok": { "role": "neutral", "displayName": "Status Green" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "The single hero number of a stat card." },
+      "headline": { "displayName": "Headline", "purpose": "Greeting; metric values in card footers (25px); ring center." },
+      "title": { "displayName": "Title", "purpose": "Card titles." },
+      "body": { "displayName": "Body", "purpose": "Labels, legends, subtitles, greeting sentence." },
+      "label": { "displayName": "Label", "purpose": "Sub-captions, axis ticks, chart value labels." },
+      "overline": { "displayName": "Overline", "purpose": "Sidebar 'Menu' label only, uppercase." },
+      "mono": { "displayName": "Mono", "purpose": "Technical strings in Settings (env vars, endpoint, JSON payload). Never for metric numbers." }
+    },
+    "shadows": [
+      { "name": "resting-entry", "value": "0 1px 2px rgba(15,23,42,.04)", "purpose": "All cards at rest; texture, not lift." },
+      { "name": "selected-segment", "value": "0 1px 2px rgba(15,23,42,.08)", "purpose": "Selected option in a segmented toggle." },
+      { "name": "interaction-lift", "value": "0 8px 24px rgba(15,23,42,.12)", "purpose": "Tooltips, popovers, hover cards: only layers the reader summoned." }
+    ],
+    "motion": [
+      { "name": "sync-spin", "value": "rotate 360deg, 0.8s linear infinite", "purpose": "Refresh icon while Sync Now is loading." }
+    ],
+    "breakpoints": [
+      { "name": "mobile", "value": "900px" },
+      { "name": "stack-pairs", "value": "1100px" },
+      { "name": "stat-2col", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one interactive accent (Sync Now).",
+      "html": "<button class=\"ds-btn-primary\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/></svg>Sync Now</button>",
+      "css": ".ds-btn-primary { display: inline-flex; gap: 8px; align-items: center; height: 38px; padding: 0 16px; border: 0; border-radius: 10px; background: #2563eb; color: #fff; font: 500 14px Inter, system-ui, sans-serif; cursor: pointer; transition: background .15s; } .ds-btn-primary:hover { background: #1d4ed8; } .ds-btn-primary:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }"
+    },
+    {
+      "name": "Select",
+      "kind": "input",
+      "refersTo": "select",
+      "description": "Range picker with custom chevron.",
+      "html": "<label class=\"ds-select\"><select><option>Last 7 days</option><option>Last 30 days</option></select><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"#64748b\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"m6 9 6 6 6-6\"/></svg></label>",
+      "css": ".ds-select { position: relative; display: inline-flex; align-items: center; } .ds-select select { appearance: none; font: 500 14px Inter, system-ui, sans-serif; color: #0f172a; height: 38px; padding: 0 36px 0 14px; border: 1px solid #e5e7eb; border-radius: 10px; background: #fff; cursor: pointer; } .ds-select select:hover { border-color: #cbd5e1; } .ds-select select:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; } .ds-select svg { position: absolute; right: 10px; pointer-events: none; }"
+    },
+    {
+      "name": "Stat Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Signature entry: icon tile, title, source, hero number, bar, comparison.",
+      "html": "<section class=\"ds-card\"><div class=\"ds-card-head\"><span class=\"ds-ico\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\"/></svg></span><b>Sleep duration</b><small>Apple Watch</small></div><div class=\"ds-big\">7h 32m<span>/ 8h goal</span></div><div class=\"ds-bar\"><i></i></div><div class=\"ds-foot\"><span class=\"ds-chip-up\">+27m</span>vs. previous night (7h 05m)</div></section>",
+      "css": ".ds-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 22px 24px; box-shadow: 0 1px 2px rgba(15,23,42,.04); font: 14px/1.4 Inter, system-ui, sans-serif; color: #0f172a; font-feature-settings: 'tnum' 1; max-width: 320px; } .ds-card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; } .ds-card-head b { font-weight: 500; font-size: 15px; } .ds-card-head small { margin-left: auto; color: #94a3b8; font-size: 13px; } .ds-ico { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; background: #f5f3ff; color: #8b5cf6; } .ds-big { font-size: 34px; font-weight: 600; letter-spacing: -.02em; line-height: 1.1; } .ds-big span { font-size: 15px; font-weight: 400; color: #64748b; margin-left: 4px; letter-spacing: 0; } .ds-bar { height: 8px; border-radius: 99px; background: #f1f5f9; margin: 18px 0 14px; overflow: hidden; } .ds-bar i { display: block; width: 94%; height: 100%; border-radius: 99px; background: #8b5cf6; } .ds-foot { display: flex; gap: 10px; align-items: center; color: #64748b; } .ds-chip-up { padding: 3px 10px; border-radius: 999px; background: #ecfdf5; color: #059669; font-weight: 500; font-size: 13px; }"
+    },
+    {
+      "name": "Chips",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Neutral source chip and signed trend chips.",
+      "html": "<div class=\"ds-chips\"><span class=\"ds-chip\">Apple Watch</span><span class=\"ds-chip ds-up\">↗ +8.5%</span><span class=\"ds-chip ds-down\">↘ −12m</span></div>",
+      "css": ".ds-chips { display: flex; gap: 8px; font: 13px Inter, system-ui, sans-serif; } .ds-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background: #f1f5f9; color: #475569; white-space: nowrap; } .ds-up { background: #ecfdf5; color: #059669; font-weight: 500; } .ds-down { background: #fef2f2; color: #dc2626; font-weight: 500; }"
+    },
+    {
+      "name": "Sidebar Navigation",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Vertical nav with icon + label; active row filled with Rule.",
+      "html": "<nav class=\"ds-nav\"><a class=\"on\" href=\"#\">Overview</a><a href=\"#\">Sleep</a><a href=\"#\">Activity</a><a href=\"#\">Settings</a></nav>",
+      "css": ".ds-nav { display: grid; gap: 4px; width: 224px; font: 14.5px Inter, system-ui, sans-serif; } .ds-nav a { padding: 9px 12px; border-radius: 10px; color: #475569; text-decoration: none; } .ds-nav a:hover { background: #f1f5f9; } .ds-nav a.on { background: #f1f5f9; color: #0f172a; font-weight: 500; } .ds-nav a:focus-visible { outline: 2px solid #2563eb; outline-offset: 1px; }"
+    },
+    {
+      "name": "Segmented Toggle",
+      "kind": "custom",
+      "refersTo": "segmented-toggle",
+      "description": "Weekly / Monthly switch for history charts.",
+      "html": "<div class=\"ds-seg\"><button>Weekly</button><button class=\"on\">Monthly</button></div>",
+      "css": ".ds-seg { display: inline-flex; background: #f1f5f9; border-radius: 10px; padding: 3px; font: 500 14px Inter, system-ui, sans-serif; } .ds-seg button { border: 0; background: none; padding: 6px 14px; border-radius: 8px; color: #475569; font: inherit; cursor: pointer; } .ds-seg button:hover { color: #0f172a; } .ds-seg button.on { background: #fff; color: #0f172a; box-shadow: 0 1px 2px rgba(15,23,42,.08); }"
+    },
+    {
+      "name": "Segment Tooltip",
+      "kind": "custom",
+      "refersTo": "tooltip",
+      "description": "Hover detail on a sleep timeline segment; uses interaction lift.",
+      "html": "<div class=\"ds-tip\"><small>5:40 – 6:14 AM</small><span><i></i>REM · 34 min</span></div>",
+      "css": ".ds-tip { display: inline-grid; gap: 2px; background: #0f172a; color: #fff; padding: 8px 12px; border-radius: 10px; font: 13px/1.5 Inter, system-ui, sans-serif; box-shadow: 0 8px 24px rgba(15,23,42,.12); } .ds-tip small { color: #cbd5e1; } .ds-tip span { display: flex; align-items: center; gap: 6px; font-weight: 500; } .ds-tip i { width: 9px; height: 9px; border-radius: 2px; background: #38bdf8; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Personal Lab Notebook",
+    "overview": "MHealth reads like a well-kept notebook of your own measurements: calm, clinical and friendly. Pages are white sheets on a cool paper ground, each card one honest entry: a number, what it's measured against, and how it moved since last time. The tone is descriptive, never diagnostic. The interface states what the data shows and labels where it came from (Apple Watch, iPhone), the way a careful lab entry notes its instrument.\n\nDensity is moderate. Each card answers one question, leads with one large tabular number, and backs it with a goal, a comparison and, when needed, a small chart. Color is reserved for data: every hue on screen stands for a metric or a sleep stage, so the chrome stays neutral slate and the one interactive accent is a confident blue.\n\nDepth is quiet. Entries sit flat on the page, separated by a hairline border and an almost invisible ambient shadow. Elevation appears only when something responds to the reader: a hover, a tooltip, a popover.",
+    "keyCharacteristics": [
+      "Neutral slate chrome, with color used only for data meaning",
+      "One large tabular number per card, then goal and comparison",
+      "Instrument/source labels on every measurement",
+      "Flat entries at rest, lifted only on interaction",
+      "Descriptive copy; never medical advice"
+    ],
+    "rules": [
+      { "name": "The Data-Only Color Rule", "body": "Chroma means data. A new metric gets its own fixed hue family (strong, soft, wash) and never borrows another metric's hue. Decorative color is not allowed.", "section": "colors" },
+      { "name": "The Current-Period Rule", "body": "In any series, the current day or night uses the strong hue and every earlier point uses the soft hue. The eye should land on \"now\" first.", "section": "colors" },
+      { "name": "The Trend Chip Rule", "body": "Green and red appear only as the direction of a comparison, always with an arrow icon and a signed value, never as standalone good/bad judgment.", "section": "colors" },
+      { "name": "The Tabular Ledger Rule", "body": "Every number is tabular. Never turn off tnum, and never mix proportional figures into metric displays.", "section": "typography" },
+      { "name": "The One-Hero Rule", "body": "Each card has exactly one Display or Headline number per metric. Supporting numbers stay at Body or Label size.", "section": "typography" },
+      { "name": "The Lift-On-Interaction Rule", "body": "Nothing floats unless the reader caused it. Cards never gain a shadow or translate on hover. Only transient layers (tooltip, popover, menu) use Interaction lift.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do give every new metric its own strong/soft/wash hue triple and keep it fixed everywhere (The Data-Only Color Rule).",
+      "Do lead each card with one tabular hero number, then the goal, then a signed comparison against the previous period.",
+      "Do label the measuring device (Apple Watch, iPhone) on every measurement card.",
+      "Do draw missing days or nights as dashed outlines, and write empty states as plain statements (\"No sleep recorded for this night.\").",
+      "Do keep insight copy descriptive and keep the \"not medical advice\" note wherever insights appear."
+    ],
+    "donts": [
+      "Don't use color decoratively, or reuse sleep violet or step amber for another metric.",
+      "Don't add a shadow or movement to cards on hover; only transient layers lift.",
+      "Don't use green or red outside comparison chips and status dots.",
+      "Don't replace Inter or disable tabular figures; the Figma reference is binding.",
+      "Don't phrase insights as judgments or diagnoses (\"unhealthy\", \"you should\")."
+    ]
+  }
+}
