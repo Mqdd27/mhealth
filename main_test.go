@@ -66,3 +66,23 @@ func TestIngestAndQuery(t *testing.T) {
 		t.Fatalf("ingest must bypass basic auth: %d", c)
 	}
 }
+
+func TestFromColumns(t *testing.T) {
+	cols := map[string]string{
+		"steps_start":  "2026-12-01T08:00:00+07:00\n2026-12-01T09:00:00+07:00\n",
+		"steps_end":    "2026-12-01T09:00:00+07:00\n2026-12-01T10:00:00+07:00",
+		"steps_value":  "1.240\n87",
+		"steps_source": "",
+	}
+	got, err := fromColumns(cols, "steps")
+	if err != nil || len(got) != 2 || got[0].Value != "1240" || got[1].Value != "87" || got[0].Source != "" {
+		t.Fatalf("steps: %+v %v", got, err)
+	}
+	if got, err := fromColumns(cols, "sleep"); err != nil || len(got) != 0 {
+		t.Fatalf("empty sleep: %+v %v", got, err)
+	}
+	cols["steps_end"] = "2026-12-01T09:00:00+07:00"
+	if _, err := fromColumns(cols, "steps"); err == nil {
+		t.Fatal("mismatched columns must be rejected")
+	}
+}

@@ -14,7 +14,9 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"regexp"
 	"strconv"
+	"strings"
 	"time"
 
 	_ "modernc.org/sqlite"
@@ -38,9 +40,9 @@ type sample struct {
 }
 
 type server struct {
-	db                          *sql.DB
-	token, authUser, authPass   string
-	cfg                         config
+	db                        *sql.DB
+	token, authUser, authPass string
+	cfg                       config
 }
 
 func env(k, def string) string {
@@ -99,8 +101,18 @@ func (s *server) ingest(body []byte) (int, error) {
 		Sleep []sample `json:"sleep"`
 		Via   string   `json:"via"`
 	}
+	// Column form, sent by the bundled iOS Shortcut: newline-separated lists, no Repeat loop needed.
+	var cols map[string]string
 	if err := json.Unmarshal(body, &in); err != nil {
 		return 0, fmt.Errorf("invalid JSON: %w", err)
+	}
+	json.Unmarshal(body, &cols) // non-string fields fail to decode; those keys are ignored
+	for typ, dst := range map[string]*[]sample{"steps": &in.Steps, "sleep": &in.Sleep} {
+		list, err := fromColumns(cols, typ)
+		if err != nil {
+			return 0, err
+		}
+		*dst = append(*dst, list...)
 	}
 	tx, err := s.db.Begin()
 	if err != nil {
@@ -136,6 +148,40 @@ func (s *server) ingest(body []byte) (int, error) {
 	return count, tx.Commit()
 }
 
+// groupSep matches a thousands separator ("1,240" or id-ID "1.240"); Shortcuts formats numbers by locale.
+var groupSep = regexp.MustCompile(`[.,](\d{3})\b`)
+
+// fromColumns zips {typ}_start / _end / _value / _source (newline-separated) into samples.
+func fromColumns(cols map[string]string, typ string) ([]sample, error) {
+	lines := func(k string) []string {
+		v := strings.TrimSpace(strings.ReplaceAll(cols[typ+"_"+k], "\r", ""))
+		if v == "" {
+			return nil
+		}
+		return strings.Split(v, "\n")
+	}
+	start, end, value, source := lines("start"), lines("end"), lines("value"), lines("source")
+	if len(end) != len(start) || len(value) != len(start) {
+		return nil, fmt.Errorf("%s columns differ in length: start %d, end %d, value %d", typ, len(start), len(end), len(value))
+	}
+	out := make([]sample, len(start))
+	for i := range start {
+		v := strings.TrimSpace(value[i])
+		if typ == "steps" {
+			// ponytail: treats ".ddd"/",ddd" as grouping, so a step count with 3 decimals would misparse; steps are integers.
+			v = strings.ReplaceAll(groupSep.ReplaceAllString(v, "$1"), ",", ".")
+			if _, err := strconv.ParseFloat(v, 64); err != nil {
+				return nil, fmt.Errorf("invalid steps value %q", value[i])
+			}
+		}
+		out[i] = sample{Start: strings.TrimSpace(start[i]), End: strings.TrimSpace(end[i]), Value: v}
+		if len(source) == len(start) {
+			out[i].Source = strings.TrimSpace(source[i])
+		}
+	}
+	return out, nil
+}
+
 func (s *server) query(typ, from, to string) ([]sample, error) {
 	rows, err := s.db.Query(`SELECT start, end, value, source FROM samples
 		WHERE type = ? AND end >= ? AND start < ? ORDER BY start`, typ, from, to)
@@ -157,7 +203,12 @@ func (s *server) query(typ, from, to string) ([]sample, error) {
 }
 
 func (s *server) handleIngest(w http.ResponseWriter, r *http.Request) {
-	if !eq(r.Header.Get("Authorization"), "Bearer "+s.token) {
+	// Pasting a token into iOS often drags along a space or newline; tolerate that.
+	got := strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(r.Header.Get("Authorization")), "Bearer"))
+	if !eq(got, s.token) {
+		// Log shape, never the value, so a mismatch is debuggable without leaking the token.
+		log.Printf("ingest from %s: bad token (got %d chars, want %d; Authorization header present: %t)",
+			r.RemoteAddr, len(got), len(s.token), r.Header.Get("Authorization") != "")
 		writeJSON(w, 401, map[string]string{"error": "bad token"})
 		return
 	}

@@ -51,17 +51,16 @@ INGEST_TOKEN=... node scripts/demo.mjs http://localhost:8080
 
 ## Kirim data dari iPhone (Shortcuts)
 
-Apple Health tidak punya API server, jadi iPhone yang push. Buat Shortcut:
+Apple Health tidak punya API server, jadi iPhone yang push. Buat Shortcut-nya di Mac:
 
-1. **Find Health Samples** → Steps, start date in the last 2 days.
-2. **Find Health Samples** → Sleep Analysis, start date in the last 2 days.
-3. Ubah tiap sample jadi `{start, end, value, source}` (Repeat with Each + Dictionary). Untuk sleep, `value` = nilai sample (`Asleep Core`, `Asleep Deep`, `Asleep REM`, `Awake`, `In Bed`).
-4. **Get Contents of URL** → `POST https://<server>/api/ingest`, header `Authorization: Bearer <INGEST_TOKEN>`, body JSON:
-
-```json
-{ "via": "Shortcuts", "steps": [ ... ], "sleep": [ ... ] }
+```sh
+python3 scripts/make-shortcut.py http://<ip-server>:8080   # → "MHealth Sync.shortcut"
 ```
 
-5. Jadwalkan lewat Automation (mis. tiap pagi jam 9 & malam jam 9).
+1. AirDrop file itu ke iPhone, lalu buka. Saat import, isi URL server dan `INGEST_TOKEN`.
+2. Jalankan sekali dari app Shortcuts. Izinkan akses Health (Steps + Sleep) dan Local Network.
+3. Jadwalkan lewat **Automation** → Time of Day (mis. jam 9 pagi & 9 malam) → Run Immediately.
+
+Shortcut mengambil steps per jam dan sleep 2 hari terakhir, lalu mengirimnya sebagai kolom (`steps_start`, `steps_end`, `steps_value`, `steps_source`, sama untuk `sleep_*`), tiap kolom berisi daftar yang dipisah baris baru. Format array `{"steps":[{start,end,value,source}],"sleep":[...]}` juga diterima.
 
 Kirim ulang aman: sample di-dedupe per `(type, start, end, source)`.
