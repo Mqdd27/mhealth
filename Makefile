@@ -7,5 +7,6 @@ web:
 
 test: web
 	go test ./...
+	node --test web/src/lib/
 
 .PHONY: build web test

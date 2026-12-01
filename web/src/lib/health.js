@@ -36,7 +36,17 @@ const stageOf = (v) => { v = v.toLowerCase(); return v.includes('deep') ? 'deep'
 const nightKey = (d) => dayKey(new Date(d.getTime() + 12 * HOUR));
 export const stagePct = (n, st) => Math.round((n.by[st] / n.inBed) * 100);
 
+// iPhone and Apple Watch both log sleep for the same night; summing both double-counts.
+// Keep one source: the one with stage detail (Watch), else the one with the most samples.
+function pickSource(raw) {
+  const by = Map.groupBy(raw, (s) => s.source);
+  if (by.size < 2) return raw;
+  const staged = [...by.values()].filter((l) => l.some((s) => /deep|rem|core/i.test(s.value)));
+  return (staged.length ? staged : [...by.values()]).reduce((a, b) => (b.length > a.length ? b : a));
+}
+
 function buildNight(raw) {
+  raw = pickSource(raw);
   const segs = raw.map((s) => ({ start: new Date(s.start), end: new Date(s.end), stage: stageOf(s.value), source: s.source })).sort((a, b) => a.start - b.start);
   const asleep = segs.filter((s) => s.stage !== 'awake' && s.stage !== 'inbed');
   if (!asleep.length) return null;
@@ -65,10 +75,18 @@ function buildNight(raw) {
 /** Turns the /api/data payload into lookups keyed by local day. */
 export function model(data, date) {
   const stepsByDay = {}, stepSrc = {}, nightsRaw = {};
+  // iPhone and Watch count the same walking. Per hour, take the source with the most steps
+  // instead of adding them up. ponytail: Health's own merge is per-sample priority; per-hour max is close enough.
+  const hourly = {}; // "YYYY-MM-DD HH" -> { source: steps }
   for (const s of data.steps) {
-    const k = dayKey(new Date(s.start));
-    stepsByDay[k] = (stepsByDay[k] || 0) + Number(s.value);
-    (stepSrc[k] ||= []).push(s.source);
+    const d = new Date(s.start), h = `${dayKey(d)} ${d.getHours()}`;
+    (hourly[h] ||= {})[s.source] = (hourly[h][s.source] || 0) + Number(s.value);
+  }
+  for (const [h, bySrc] of Object.entries(hourly)) {
+    const [src, v] = Object.entries(bySrc).reduce((a, b) => (b[1] > a[1] ? b : a));
+    const k = h.split(' ')[0];
+    stepsByDay[k] = (stepsByDay[k] || 0) + v;
+    (stepSrc[k] ||= []).push(src);
   }
   for (const s of data.sleep) (nightsRaw[nightKey(new Date(s.start))] ||= []).push(s);
   const nights = {};

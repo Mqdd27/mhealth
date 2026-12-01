@@ -168,9 +168,11 @@ func (s *server) handleIngest(w http.ResponseWriter, r *http.Request) {
 	}
 	n, err := s.ingest(body)
 	if err != nil {
+		log.Printf("ingest from %s rejected: %v", r.RemoteAddr, err)
 		writeJSON(w, 400, map[string]string{"error": err.Error()})
 		return
 	}
+	log.Printf("ingest from %s: %d samples", r.RemoteAddr, n)
 	writeJSON(w, 200, map[string]any{"ok": true, "count": n})
 }
 

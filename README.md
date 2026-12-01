@@ -4,11 +4,11 @@ Dashboard self-hosted untuk data sleep & steps dari Apple Health. Server Go (std
 
 ## Build & jalankan
 
-Butuh Go ≥ 1.24 dan Node ≥ 20 (Node hanya untuk build UI).
+Butuh Go ≥ 1.27 dan Node ≥ 20 (Node hanya untuk build UI).
 
 ```sh
 make build                      # build web/ → web/dist, lalu go build → ./mhealth
-INGEST_TOKEN=$(openssl rand -hex 24) NAME="Ahmad Miqdad" ./mhealth
+INGEST_TOKEN=$(openssl rand -hex 24) NAME="Jane Doe" ./mhealth
 # buka http://localhost:8080
 ```
 

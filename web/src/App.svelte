@@ -56,7 +56,7 @@
 <aside class="sidebar">
   <a class="brand" href="#/overview">
     <span class="brand-mark"><Icon name="heart" /></span>
-    <span><b>MHealth</b><small>Personal health</small></span>
+    <span><b>MHealth</b><small>Personal health dashboard</small></span>
   </a>
   <div class="menu-label">Menu</div>
   <nav class="nav">
