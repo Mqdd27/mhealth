@@ -32,7 +32,9 @@ suspend fun runSync(context: Context): SyncOutcome {
     val outcome = upload(context, settings)
     settings.authFailed = outcome == SyncOutcome.Unauthorized
     settings.lastResult = when (outcome) {
-        is SyncOutcome.Ok -> context.getString(R.string.result_ok, outcome.steps, outcome.sleep)
+        is SyncOutcome.Ok ->
+            if (outcome.steps + outcome.sleep == 0) context.getString(R.string.result_empty)
+            else context.getString(R.string.result_ok, outcome.steps, outcome.sleep)
         SyncOutcome.Unauthorized -> context.getString(R.string.auth_error)
         is SyncOutcome.Failed -> context.getString(R.string.result_error, outcome.message)
     }

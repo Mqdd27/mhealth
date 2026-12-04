@@ -12,6 +12,7 @@
     <string name="sync_now">Sync sekarang</string>
     <string name="working">Memproses…</string>
     <string name="result_ok">Terkirim %1$d sampel langkah dan %2$d sampel tidur.</string>
+    <string name="result_empty">Terhubung, tapi Health Connect tidak punya data langkah atau tidur 24 jam terakhir. Cek apakah Samsung Health (atau app fitness kamu) sync ke Health Connect.</string>
     <string name="result_error">Error: %1$s</string>
     <string name="auth_error">Token salah (401). Cek ingest token di pengaturan.</string>
     <string name="no_token">Ingest token belum diisi.</string>

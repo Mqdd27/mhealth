@@ -30,8 +30,11 @@ fun IngestBody.toJson(): String = IngestJson.encodeToString(IngestBody.serialize
 
 const val BATCH = 500
 val FIRST_RUN_LOOKBACK: Duration = Duration.ofHours(24)
-/** Records that straddle the previous window's end are re-sent; the server dedupes them. */
-val STEPS_OVERLAP: Duration = Duration.ofHours(1)
+/**
+ * Samsung Health writes to Health Connect late (sometimes hours), with the original timestamps,
+ * so every run re-reads 24 h before the last window. The server dedupes the repeats.
+ */
+val STEPS_OVERLAP: Duration = Duration.ofHours(24)
 /** Sleep lands in Health Connect after you wake up, so always look back over the last night. */
 val SLEEP_LOOKBACK: Duration = Duration.ofHours(36)
 

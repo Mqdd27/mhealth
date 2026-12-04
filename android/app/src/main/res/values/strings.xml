@@ -12,6 +12,7 @@
     <string name="sync_now">Sync now</string>
     <string name="working">Working…</string>
     <string name="result_ok">Sent %1$d step samples and %2$d sleep samples.</string>
+    <string name="result_empty">Connected, but Health Connect has no steps or sleep from the last 24 hours. Check that Samsung Health (or your fitness app) syncs to Health Connect.</string>
     <string name="result_error">Error: %1$s</string>
     <string name="auth_error">Wrong token (401). Check the ingest token in settings.</string>
     <string name="no_token">No ingest token set.</string>
