@@ -1,12 +1,15 @@
 package id.my.mqdd.mhealth
 
 import android.Manifest
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.app.Service
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.hardware.Sensor
@@ -14,65 +17,109 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Build
+import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
-import androidx.core.content.edit
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import java.time.Instant
-
-/** Hourly step buckets on disk, shared by the service (writes) and the sync (reads). */
-object StepStore {
-    private fun prefs(c: Context) = c.getSharedPreferences("steps", Context.MODE_PRIVATE)
-
-    @Synchronized
-    fun load(c: Context): StepState {
-        val all = prefs(c).all
-        val last = all["last"] as? Long
-        val hours = all.filterKeys { it.startsWith("h") }.map { (k, v) -> k.drop(1).toLong() to (v as Long) }.toMap()
-        return StepState(last, hours)
-    }
-
-    @Synchronized
-    fun record(c: Context, count: Long, at: Instant) {
-        val next = load(c).record(count, at)
-        prefs(c).edit {
-            clear()
-            next.lastCount?.let { putLong("last", it) }
-            next.hours.forEach { (h, v) -> putLong("h$h", v) }
-        }
-    }
-}
+import java.time.LocalDate
+import java.time.ZoneId
 
 /**
- * Listens to the phone's step counter. Android only delivers sensor events to apps in the
- * foreground, so this runs as a foreground service with a quiet notification.
+ * Counts steps with the phone's step counter and notes when the screen goes on and off (for sleep).
+ * Android only delivers sensor events and screen broadcasts to a running app, so this is a foreground
+ * service. Its notification is a Live Update with today's steps, so it shows in the Now Bar on the
+ * lock screen and AOD (One UI) or as a status bar chip (Android 16+).
  */
 class StepService : Service(), SensorEventListener {
     private val sensors by lazy { getSystemService(SensorManager::class.java) }
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var notifiedAt = 0L
+    private var widgetsAt = 0L
+
+    private val screen = object : BroadcastReceiver() {
+        override fun onReceive(c: Context, i: Intent) {
+            val on = i.action == Intent.ACTION_SCREEN_ON
+            scope.launch {
+                Store.of(c).recordScreen(on, Instant.now())
+                if (on) refresh(force = true)
+            }
+        }
+    }
 
     override fun onCreate() {
         super.onCreate()
         val nm = getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CHANNEL, getString(R.string.notif_channel), NotificationManager.IMPORTANCE_MIN))
-        val notification = NotificationCompat.Builder(this, CHANNEL)
-            .setSmallIcon(android.R.drawable.ic_menu_directions)
-            .setContentTitle(getString(R.string.notif_text))
-            .setOngoing(true)
-            .build()
+        nm.deleteNotificationChannel("steps") // v0.2's IMPORTANCE_MIN channel; Live Updates need at least LOW
+        nm.createNotificationChannel(NotificationChannel(CHANNEL, getString(R.string.notif_channel), NotificationManager.IMPORTANCE_LOW))
         val type = if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_HEALTH else 0
-        ServiceCompat.startForeground(this, 1, notification, type)
+        ServiceCompat.startForeground(this, ID, notification(stepsToday()), type)
+
+        registerReceiver(screen, IntentFilter().apply { addAction(Intent.ACTION_SCREEN_ON); addAction(Intent.ACTION_SCREEN_OFF) })
+        val interactive = getSystemService(PowerManager::class.java).isInteractive
+        scope.launch { Store.of(this@StepService).recordScreen(interactive, Instant.now()) }
+
         val sensor = sensors.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
-        if (sensor == null) stopSelf()
         // Batch up to 5 min in the sensor hub: the counter is cumulative, so batching loses nothing.
-        else sensors.registerListener(this, sensor, SensorManager.SENSOR_DELAY_NORMAL, 5 * 60 * 1_000_000)
+        if (sensor != null) sensors.registerListener(this, sensor, SensorManager.SENSOR_DELAY_NORMAL, 5 * 60 * 1_000_000)
     }
 
     override fun onSensorChanged(e: SensorEvent) {
-        // e.timestamp is elapsedRealtimeNanos of the step, so batched events land in the right hour.
+        // e.timestamp is elapsedRealtimeNanos of the step, so batched events land in the right minute.
         val at = Instant.now().minusNanos(SystemClock.elapsedRealtimeNanos() - e.timestamp)
-        StepStore.record(this, e.values[0].toLong(), at)
+        val count = e.values[0].toLong()
+        scope.launch {
+            Store.of(this@StepService).recordCounter(count, at)
+            refresh(force = false)
+        }
+    }
+
+    /** Notification at most once a minute, widgets at most every 5 minutes (or right away when the screen turns on). */
+    private suspend fun refresh(force: Boolean) {
+        val now = SystemClock.elapsedRealtime()
+        if (force || now - notifiedAt >= 60_000) {
+            notifiedAt = now
+            getSystemService(NotificationManager::class.java).notify(ID, notification(stepsToday()))
+        }
+        if (force || now - widgetsAt >= 5 * 60_000) {
+            widgetsAt = now
+            Widgets.refresh(this)
+        }
+    }
+
+    private fun stepsToday(): Long {
+        val midnight = LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant()
+        return Store.of(this).stepMinutes(midnight, Instant.now().plusSeconds(60)).values.sum()
+    }
+
+    private fun notification(steps: Long): Notification {
+        val goal = Settings.of(this).stepGoal
+        val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+        return NotificationCompat.Builder(this, CHANNEL)
+            .setSmallIcon(R.drawable.ic_walk)
+            .setContentTitle(getString(R.string.live_title, fmtInt(steps)))
+            .setContentText(getString(R.string.live_text, pct(steps, goal), fmtInt(goal.toLong())))
+            .setShortCriticalText(fmtInt(steps))
+            .setStyle(
+                NotificationCompat.ProgressStyle()
+                    .setProgressSegments(listOf(NotificationCompat.ProgressStyle.Segment(goal)))
+                    .setProgress(steps.coerceAtMost(goal.toLong()).toInt())
+                    .setStyledByProgress(true)
+            )
+            .setRequestPromotedOngoing(true)
+            .setContentIntent(open)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setSilent(true)
+            .setShowWhen(false)
+            .build()
     }
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
@@ -81,11 +128,14 @@ class StepService : Service(), SensorEventListener {
 
     override fun onDestroy() {
         sensors.unregisterListener(this)
+        unregisterReceiver(screen)
+        scope.cancel()
         super.onDestroy()
     }
 
     companion object {
-        private const val CHANNEL = "steps"
+        private const val CHANNEL = "live"
+        private const val ID = 1
 
         fun hasSensor(c: Context) =
             c.getSystemService(SensorManager::class.java).getDefaultSensor(Sensor.TYPE_STEP_COUNTER) != null
@@ -93,8 +143,9 @@ class StepService : Service(), SensorEventListener {
         fun hasPermission(c: Context) = Build.VERSION.SDK_INT < 29 ||
             ContextCompat.checkSelfPermission(c, Manifest.permission.ACTIVITY_RECOGNITION) == PackageManager.PERMISSION_GRANTED
 
+        /** Runs without the step sensor too (sleep only needs screen events), but the "health" service type needs the permission. */
         fun start(c: Context) {
-            if (!hasSensor(c) || !hasPermission(c)) return
+            if (!hasPermission(c)) return
             try {
                 ContextCompat.startForegroundService(c, Intent(c, StepService::class.java))
             } catch (e: IllegalStateException) {

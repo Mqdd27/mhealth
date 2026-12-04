@@ -3,36 +3,24 @@ package id.my.mqdd.mhealth
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 
 class PhoneStepsTest {
     private val h0 = Instant.parse("2026-12-04T01:00:00Z") // 08:00 WIB
+    private val m0 = h0.epochSecond / 60
     private val wib = ZoneId.of("Asia/Jakarta")
+    private val day = LocalDate.of(2026, 12, 4)
 
-    @Test fun firstReadingIsOnlyABaseline() {
-        assertEquals(StepState(5000, emptyMap()), StepState().record(5000, h0.plusSeconds(60)))
+    @Test fun counterDeltas() {
+        assertEquals(0L, stepDelta(null, 5000)) // first reading is a baseline
+        assertEquals(100L, stepDelta(5000, 5100))
+        assertEquals(40L, stepDelta(9000, 40)) // reboot reset the counter
     }
 
-    @Test fun deltasLandInTheirHour() {
-        val s = StepState().record(5000, h0)
-            .record(5100, h0.plusSeconds(600))
-            .record(5150, h0.plusSeconds(3000))
-            .record(5400, h0.plusSeconds(3700)) // next hour
-        assertEquals(mapOf(h0.epochSecond to 150L, h0.epochSecond + 3600 to 250L), s.hours)
-        assertEquals(5400L, s.lastCount)
-    }
-
-    @Test fun rebootResetsCounterAndCountsAllNewSteps() {
-        val s = StepState(9000, mapOf(h0.epochSecond to 10L)).record(40, h0.plusSeconds(10))
-        assertEquals(50L, s.hours[h0.epochSecond])
-    }
-
-    @Test fun oldHoursArePruned() {
-        val old = h0.minus(Duration.ofDays(8)).epochSecond
-        val s = StepState(100, mapOf(old to 7L)).record(110, h0)
-        assertEquals(mapOf(h0.epochSecond to 10L), s.hours)
+    @Test fun minutesSumIntoHours() {
+        assertEquals(mapOf(h0.epochSecond to 150L, h0.epochSecond + 3600 to 250L), hourly(mapOf(m0 to 100L, m0 + 59 to 50L, m0 + 60 to 250L)))
     }
 
     @Test fun samplesAreWholeHoursInLocalTime() {
@@ -41,7 +29,23 @@ class PhoneStepsTest {
         assertEquals(listOf(Sample("2026-12-04T08:00:00+07:00", "2026-12-04T09:00:00+07:00", JsonPrimitive(321L), PHONE_SOURCE)), out)
     }
 
-    @Test fun stepsToday() {
-        assertEquals(321L, stepsSince(mapOf(h0.epochSecond - 3600 to 9L, h0.epochSecond to 321L), h0))
+    @Test fun dailyTotalsUseLocalDays() {
+        val lateYesterday = Instant.parse("2026-12-03T16:30:00Z").epochSecond / 60 // 23:30 WIB on the 3rd
+        val earlyToday = Instant.parse("2026-12-03T17:30:00Z").epochSecond / 60 // 00:30 WIB on the 4th
+        val out = dailyTotals(mapOf(lateYesterday to 10L, earlyToday to 20L, m0 to 5L), day, 3, wib)
+        assertEquals(listOf(day.minusDays(2) to 0L, day.minusDays(1) to 10L, day to 25L), out)
+    }
+
+    @Test fun hoursOfDay() {
+        val out = hoursOf(mapOf(m0 to 7L, m0 + 1 to 3L), day, wib)
+        assertEquals(24, out.size)
+        assertEquals(10L, out[8])
+        assertEquals(10L, out.sum())
+    }
+
+    @Test fun activeMinutesAndDerived() {
+        assertEquals(1, activeMinutes(mapOf(1L to 59L, 2L to 60L)))
+        assertEquals(7.055, distanceKm(10_000, 170), 0.001)
+        assertEquals(350L, kcal(10_000, 70))
     }
 }

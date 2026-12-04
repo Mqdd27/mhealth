@@ -81,25 +81,21 @@ Kirim ulang aman: sample di-dedupe per `(type, start, end, source)`.
 
 ## Android app (android/)
 
-Native Android app (Kotlin, Jetpack Compose) that reads steps and sleep from Health Connect and uploads them to this server's `POST /api/ingest`. It is a separate Gradle project and does not affect the Go build.
+Native Android app (Kotlin, Jetpack Compose) that tracks steps and sleep with the phone alone (no Samsung Health, no Health Connect, no watch) and can upload them to this server's `POST /api/ingest`. It is a separate Gradle project and does not affect the Go build.
 
-**Does:** counts steps with the phone's own step sensor (hourly, source `Phone`), reads steps and sleep sessions (with stages) from Health Connect when granted, uploads them every 15 minutes in the background (WorkManager, only when online) and on "Sync now", shows the last sync time and result.
+**Does:** counts steps with the phone's step sensor, guesses sleep from the screen, shows today and the last 7/30 days (Summary, Sleep, Steps, Profile), adds homescreen widgets (Steps 2×2, Sleep 2×2, Summary 4×2, Strip 4×1; One UI also lets you place them on the Flex Window), and shows today's steps as a Live Update in the Now Bar on the lock screen and AOD. With a server URL and token it uploads every 15 minutes (WorkManager, only when online) and on "Sync now".
 
-Phone step counting exists because Samsung Health often does not write steps to Health Connect. Android only delivers step sensor events to foreground apps, so counting runs as a foreground service with a quiet notification and restarts after reboot. Steps from before it was turned on are not available. On Samsung, allow MHealth to run without battery restrictions (the app has a button for it).
-**Does not:** write to Health Connect, read any other data type, or send data anywhere except the server URL you enter.
+**Does not:** measure sleep stages (a phone cannot), read any other data type, or send data anywhere except the server URL you enter. Server sync is optional.
 
-Sleep is sent as one sample per Health Connect stage, using the stage names the dashboard reads (`Deep`, `Core` for light sleep, `REM`, `Awake`, `Asleep` when the session has no stages). Re-sending overlapping data is safe: the server dedupes on `(type, start, end, source)`.
+Android only delivers step sensor events and screen on/off broadcasts to a running app, so tracking runs as a foreground service (its notification is the Live Update) and restarts after reboot. Data from before it was turned on is not available. On Samsung, allow MHealth to run without battery restrictions (the app has a button for it).
+
+Sleep: the longest stretch between 18:00 and 12:00 with the screen off and no walking (a minute with 15+ steps), allowing breaks of up to 10 minutes, at least 3 hours. Breaks are shown and sent as `Awake`, the rest as `Asleep` (the dashboard counts it as core sleep). Score = time asleep against your goal, minus 5 per break (at most 20). A night is uploaded once its window closes at noon. Steps go up as hourly samples, source `Phone`. Distance and calories are estimates from height and weight in Profile. Re-sending overlapping data is safe: the server dedupes on `(type, start, end, source)`.
 
 ### Install
 
 1. Download `mhealth-vX.Y.Z.apk` from [Releases](https://github.com/Mqdd27/mhealth/releases).
 2. Allow "Install unknown apps" for your browser or file manager.
-3. Open the APK, then in the app: grant access to steps and sleep, enter the server URL and `INGEST_TOKEN`, tap "Test connection".
-
-Requirements:
-
-- Android 14+ has Health Connect built in. Android 13 and below must install Health Connect from Google Play (the app links to it).
-- Samsung Health must sync to Health Connect: Samsung Health → Settings → Health Connect, allow steps and sleep.
+3. Open the APK, tap "Allow tracking", then allow background use. Optional: in Profile, enter the server URL and `INGEST_TOKEN`, tap "Test connection".
 
 Without signing secrets, CI builds a debug-signed APK with a fresh key each run, so an update will not install over an older version: uninstall first. Add the `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` repo secrets to get release-signed APKs that update in place.
 

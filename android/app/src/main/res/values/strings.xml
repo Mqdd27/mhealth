@@ -1,35 +1,129 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">MHealth</string>
-    <string name="steps_title">Phone steps</string>
-    <string name="steps_intro">Counts steps with this phone\'s own step sensor, so steps work without Samsung Health or Health Connect. A quiet notification stays while counting. Steps from before this was turned on are not available.</string>
-    <string name="steps_no_sensor">This phone has no step sensor.</string>
-    <string name="steps_grant">Allow step counting</string>
-    <string name="steps_today">Counting. Steps today: %1$d</string>
-    <string name="battery_hint">Samsung may stop counting in the background. Allow MHealth to run without battery restrictions.</string>
+
+    <string name="nav_home">Summary</string>
+    <string name="nav_sleep">Sleep</string>
+    <string name="nav_steps">Steps</string>
+    <string name="nav_profile">Profile</string>
+    <string name="back">Back</string>
+
+    <string name="hello">Hello, %1$s</string>
+    <string name="hello_anon">Hello</string>
+
+    <string name="steps_title">Steps</string>
+    <string name="today">Today</string>
+    <string name="steps_updated">Today · updated %1$s</string>
+    <string name="of_goal">of daily goal</string>
+    <string name="steps_left">%1$s steps to go</string>
+    <string name="goal_reached">Goal reached</string>
+    <string name="distance">Distance</string>
+    <string name="calories">Calories</string>
+    <string name="active_min">Active minutes</string>
+    <string name="unit_km">%1$s km</string>
+    <string name="unit_kcal">%1$s kcal</string>
+    <string name="unit_min">%1$d min</string>
+
+    <string name="sleep_title">Sleep</string>
+    <string name="last_night">Last night</string>
+    <string name="score_chip">Score %1$d · %2$s</string>
+    <string name="score_great">Great</string>
+    <string name="score_good">Good</string>
+    <string name="score_fair">Fair</string>
+    <string name="score_poor">Poor</string>
+    <string name="of_sleep_goal">of %1$s goal</string>
+    <string name="stage_asleep">Asleep</string>
+    <string name="stage_awake">Awake</string>
+    <string name="bedtime">Bedtime</string>
+    <string name="wake">Wake</string>
+    <string name="sleep_empty">No sleep detected yet. MHealth looks for the longest stretch at night with the screen off and the phone still, at least 3 hours.</string>
+    <string name="dur_hm">%1$dh %2$dm</string>
+    <string name="dur_m">%1$dm</string>
+    <string name="dur_h">%1$dh</string>
+    <string name="dur_short">%1$sh</string>
+
+    <string name="range_day">Day</string>
+    <string name="range_week">Week</string>
+    <string name="range_month">Month</string>
+
+    <string name="sleep_stages">Sleep stages</string>
+    <string name="sleep_pattern">Asleep and awake through the night</string>
+    <string name="stage_breakdown">Breakdown</string>
+    <string name="total">Total %1$s</string>
+    <string name="sleep_hero_sub">%1$s – %2$s  ·  Sleep score %3$d (%4$s)</string>
+    <string name="sleep_start">Fell asleep</string>
+    <string name="target">Goal</string>
+    <string name="sleep_avg">a night on average</string>
+    <string name="sleep_durations">Sleep per night</string>
+    <string name="sleep_goal_line">Goal %1$s a night</string>
+    <string name="avg_bedtime">Avg bedtime</string>
+    <string name="avg_wake">Avg wake</string>
+    <string name="goal_met">Goal met</string>
+    <string name="no_nights">No nights detected in this period yet.</string>
+
+    <string name="steps_avg">steps a day on average</string>
+    <string name="steps_today_hero">steps today</string>
+    <string name="steps_left_long">%1$s steps to reach your goal</string>
+    <string name="last_7">Last 7 days</string>
+    <string name="last_30">Last 30 days</string>
+    <string name="per_hour">By hour</string>
+    <string name="goal_per_day">Goal %1$s steps a day</string>
+    <string name="legend_met">Goal met / today</string>
+    <string name="legend_below">Below goal</string>
+    <string name="legend_now">This hour</string>
+    <string name="legend_other">Other hours</string>
+    <string name="total_steps">Total steps</string>
+    <string name="total_distance">Total distance</string>
+
+    <string name="profile">Profile</string>
+    <string name="you">You and your goals</string>
+    <string name="profile_hint">Height sets the stride for distance, weight sets calories.</string>
+    <string name="name">Name</string>
+    <string name="height">Height (cm)</string>
+    <string name="weight">Weight (kg)</string>
+    <string name="step_goal">Steps a day</string>
+    <string name="sleep_goal">Sleep (hours)</string>
+    <string name="saved">Saved.</string>
+
+    <string name="tracking">Tracking</string>
+    <string name="tracking_intro">MHealth counts steps with this phone\'s step sensor and guesses sleep from when the screen is off at night. No Samsung Health, no watch. A notification stays while it runs and shows today\'s steps on the lock screen.</string>
+    <string name="steps_no_sensor">This phone has no step sensor. Sleep still works.</string>
+    <string name="steps_grant">Allow tracking</string>
+    <string name="steps_on">Counting steps and sleep.</string>
+    <string name="grant_banner">Turn on step and sleep tracking</string>
+    <string name="battery_hint">Samsung may stop MHealth in the background. Allow it to run without battery restrictions.</string>
     <string name="battery_button">Allow background</string>
-    <string name="notif_channel">Step counting</string>
-    <string name="notif_text">Counting steps</string>
-    <string name="hc_title">Health Connect (sleep)</string>
-    <string name="hc_intro">Optional. MHealth reads only steps and sleep from Health Connect and uploads them to your own server. Nothing else is read or shared.</string>
-    <string name="hc_unavailable">Health Connect is not installed on this phone. Android 13 and below need the Health Connect app from Google Play.</string>
-    <string name="hc_install">Install Health Connect</string>
-    <string name="perm_missing">Access to steps and sleep has not been granted yet.</string>
-    <string name="perm_ok">Access to steps and sleep granted.</string>
-    <string name="grant">Grant access</string>
-    <string name="last_sync">Last successful sync: %1$s</string>
-    <string name="never">never</string>
-    <string name="sync_now">Sync now</string>
-    <string name="working">Working…</string>
-    <string name="result_ok">Sent %1$d step samples and %2$d sleep samples.</string>
-    <string name="result_empty">Connected, but there are no steps or sleep to send yet. Walk a bit with phone step counting on, then sync again.</string>
-    <string name="result_error">Error: %1$s</string>
-    <string name="auth_error">Wrong token (401). Check the ingest token in settings.</string>
-    <string name="no_token">No ingest token set.</string>
+    <string name="notif_channel">Steps today</string>
+    <string name="live_title">%1$s steps</string>
+    <string name="live_text">%1$d%% of %2$s</string>
+
     <string name="settings">Server</string>
+    <string name="server_intro">Optional. Sends steps and sleep to your own MHealth server every 15 minutes.</string>
     <string name="server_url">Server URL</string>
     <string name="token">Ingest token</string>
     <string name="save">Save</string>
     <string name="test_connection">Test connection</string>
     <string name="test_ok">Connected: server accepted the token (200).</string>
+    <string name="sync_now">Sync now</string>
+    <string name="working">Working…</string>
+    <string name="last_sync">Last successful sync: %1$s</string>
+    <string name="never">never</string>
+    <string name="result_ok">Sent %1$d step samples and %2$d sleep samples.</string>
+    <string name="result_empty">Connected, but there is nothing to send yet.</string>
+    <string name="result_error">Error: %1$s</string>
+    <string name="auth_error">Wrong token (401). Check the ingest token.</string>
+    <string name="no_token">No ingest token set.</string>
+
+    <string name="widget_steps">Steps</string>
+    <string name="widget_sleep">Sleep</string>
+    <string name="widget_summary">Steps and sleep</string>
+    <string name="widget_strip">Steps and sleep strip</string>
+    <string name="widget_steps_desc">Today\'s steps against your goal</string>
+    <string name="widget_sleep_desc">Last night\'s sleep</string>
+    <string name="widget_summary_desc">Today\'s steps and last night\'s sleep</string>
+    <string name="widget_strip_desc">Steps and sleep in one row</string>
+    <string name="unit_steps">steps</string>
+    <string name="unit_sleep">sleep</string>
+    <string name="pct_of">%1$d%% of %2$s</string>
+    <string name="no_data">No data yet</string>
 </resources>

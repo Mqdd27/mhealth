@@ -17,10 +17,25 @@ class Settings private constructor(private val prefs: SharedPreferences) {
         get() = prefs.getString("token", null).orEmpty()
         set(v) = prefs.edit { putString("token", v.trim()) }
 
-    /** End of the last window that was fully uploaded; the next steps query starts here. */
-    var lastWindowEnd: Instant?
-        get() = instant("lastWindowEnd")
-        set(v) = putInstant("lastWindowEnd", v)
+    var name: String
+        get() = prefs.getString("name", null).orEmpty()
+        set(v) = prefs.edit { putString("name", v.trim()) }
+
+    var heightCm: Int
+        get() = prefs.getInt("heightCm", 170)
+        set(v) = prefs.edit { putInt("heightCm", v) }
+
+    var weightKg: Int
+        get() = prefs.getInt("weightKg", 70)
+        set(v) = prefs.edit { putInt("weightKg", v) }
+
+    var stepGoal: Int
+        get() = prefs.getInt("stepGoal", 10_000)
+        set(v) = prefs.edit { putInt("stepGoal", v) }
+
+    var sleepGoalMin: Int
+        get() = prefs.getInt("sleepGoalMin", 480)
+        set(v) = prefs.edit { putInt("sleepGoalMin", v) }
 
     var lastSuccessAt: Instant?
         get() = instant("lastSuccessAt")

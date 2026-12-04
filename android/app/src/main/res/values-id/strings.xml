@@ -1,35 +1,129 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">MHealth</string>
-    <string name="steps_title">Langkah dari HP</string>
-    <string name="steps_intro">Menghitung langkah pakai sensor langkah HP ini sendiri, jadi tidak perlu Samsung Health atau Health Connect. Ada notifikasi kecil selama menghitung. Langkah sebelum fitur ini aktif tidak bisa diambil.</string>
-    <string name="steps_no_sensor">HP ini tidak punya sensor langkah.</string>
-    <string name="steps_grant">Izinkan hitung langkah</string>
-    <string name="steps_today">Sedang menghitung. Langkah hari ini: %1$d</string>
-    <string name="battery_hint">Samsung bisa menghentikan penghitungan di background. Izinkan MHealth jalan tanpa batasan baterai.</string>
+
+    <string name="nav_home">Ringkasan</string>
+    <string name="nav_sleep">Tidur</string>
+    <string name="nav_steps">Langkah</string>
+    <string name="nav_profile">Profil</string>
+    <string name="back">Kembali</string>
+
+    <string name="hello">Halo, %1$s</string>
+    <string name="hello_anon">Halo</string>
+
+    <string name="steps_title">Langkah</string>
+    <string name="today">Hari ini</string>
+    <string name="steps_updated">Hari ini · diperbarui %1$s</string>
+    <string name="of_goal">dari target harian</string>
+    <string name="steps_left">%1$s langkah lagi</string>
+    <string name="goal_reached">Target tercapai</string>
+    <string name="distance">Jarak</string>
+    <string name="calories">Kalori</string>
+    <string name="active_min">Menit aktif</string>
+    <string name="unit_km">%1$s km</string>
+    <string name="unit_kcal">%1$s kkal</string>
+    <string name="unit_min">%1$d mnt</string>
+
+    <string name="sleep_title">Tidur</string>
+    <string name="last_night">Tadi malam</string>
+    <string name="score_chip">Skor %1$d · %2$s</string>
+    <string name="score_great">Sangat baik</string>
+    <string name="score_good">Baik</string>
+    <string name="score_fair">Cukup</string>
+    <string name="score_poor">Kurang</string>
+    <string name="of_sleep_goal">dari target %1$s</string>
+    <string name="stage_asleep">Tidur</string>
+    <string name="stage_awake">Terjaga</string>
+    <string name="bedtime">Tidur</string>
+    <string name="wake">Bangun</string>
+    <string name="sleep_empty">Belum ada tidur yang terdeteksi. MHealth mencari waktu terlama di malam hari saat layar mati dan HP diam, minimal 3 jam.</string>
+    <string name="dur_hm">%1$dj %2$dm</string>
+    <string name="dur_m">%1$dm</string>
+    <string name="dur_h">%1$dj</string>
+    <string name="dur_short">%1$sj</string>
+
+    <string name="range_day">Hari</string>
+    <string name="range_week">Minggu</string>
+    <string name="range_month">Bulan</string>
+
+    <string name="sleep_stages">Tahapan tidur</string>
+    <string name="sleep_pattern">Tidur dan terjaga sepanjang malam</string>
+    <string name="stage_breakdown">Rincian tahapan</string>
+    <string name="total">Total %1$s</string>
+    <string name="sleep_hero_sub">%1$s – %2$s  ·  Skor tidur %3$d (%4$s)</string>
+    <string name="sleep_start">Mulai tidur</string>
+    <string name="target">Target</string>
+    <string name="sleep_avg">rata-rata/malam</string>
+    <string name="sleep_durations">Durasi tidur per malam</string>
+    <string name="sleep_goal_line">Target %1$s/malam</string>
+    <string name="avg_bedtime">Rata-rata tidur</string>
+    <string name="avg_wake">Rata-rata bangun</string>
+    <string name="goal_met">Capai target</string>
+    <string name="no_nights">Belum ada malam yang terdeteksi di periode ini.</string>
+
+    <string name="steps_avg">langkah/hari rata-rata</string>
+    <string name="steps_today_hero">langkah hari ini</string>
+    <string name="steps_left_long">%1$s langkah lagi untuk capai target</string>
+    <string name="last_7">7 hari terakhir</string>
+    <string name="last_30">30 hari terakhir</string>
+    <string name="per_hour">Per jam</string>
+    <string name="goal_per_day">Target %1$s langkah/hari</string>
+    <string name="legend_met">Capai target / hari ini</string>
+    <string name="legend_below">Di bawah target</string>
+    <string name="legend_now">Jam ini</string>
+    <string name="legend_other">Jam lain</string>
+    <string name="total_steps">Total langkah</string>
+    <string name="total_distance">Total jarak</string>
+
+    <string name="profile">Profil</string>
+    <string name="you">Kamu dan target</string>
+    <string name="profile_hint">Tinggi dipakai untuk panjang langkah (jarak), berat untuk kalori.</string>
+    <string name="name">Nama</string>
+    <string name="height">Tinggi (cm)</string>
+    <string name="weight">Berat (kg)</string>
+    <string name="step_goal">Langkah per hari</string>
+    <string name="sleep_goal">Tidur (jam)</string>
+    <string name="saved">Tersimpan.</string>
+
+    <string name="tracking">Pelacakan</string>
+    <string name="tracking_intro">MHealth menghitung langkah pakai sensor langkah HP ini dan menebak tidur dari layar yang mati di malam hari. Tanpa Samsung Health, tanpa jam tangan. Ada notifikasi selama berjalan, sekaligus menampilkan langkah hari ini di lockscreen.</string>
+    <string name="steps_no_sensor">HP ini tidak punya sensor langkah. Tidur tetap tercatat.</string>
+    <string name="steps_grant">Izinkan pelacakan</string>
+    <string name="steps_on">Sedang menghitung langkah dan tidur.</string>
+    <string name="grant_banner">Nyalakan pelacakan langkah dan tidur</string>
+    <string name="battery_hint">Samsung bisa menghentikan MHealth di background. Izinkan MHealth jalan tanpa batasan baterai.</string>
     <string name="battery_button">Izinkan di background</string>
-    <string name="notif_channel">Hitung langkah</string>
-    <string name="notif_text">Menghitung langkah</string>
-    <string name="hc_title">Health Connect (tidur)</string>
-    <string name="hc_intro">Opsional. MHealth hanya membaca langkah dan tidur dari Health Connect, lalu mengirimnya ke server kamu sendiri. Tidak ada data lain yang dibaca atau dibagikan.</string>
-    <string name="hc_unavailable">Health Connect belum terpasang di HP ini. Android 13 ke bawah perlu app Health Connect dari Google Play.</string>
-    <string name="hc_install">Pasang Health Connect</string>
-    <string name="perm_missing">Akses ke langkah dan tidur belum diberikan.</string>
-    <string name="perm_ok">Akses ke langkah dan tidur sudah diberikan.</string>
-    <string name="grant">Beri akses</string>
-    <string name="last_sync">Sync terakhir yang berhasil: %1$s</string>
-    <string name="never">belum pernah</string>
-    <string name="sync_now">Sync sekarang</string>
-    <string name="working">Memproses…</string>
-    <string name="result_ok">Terkirim %1$d sampel langkah dan %2$d sampel tidur.</string>
-    <string name="result_empty">Terhubung, tapi belum ada langkah atau tidur untuk dikirim. Jalan sebentar dengan hitung langkah HP aktif, lalu sync lagi.</string>
-    <string name="result_error">Error: %1$s</string>
-    <string name="auth_error">Token salah (401). Cek ingest token di pengaturan.</string>
-    <string name="no_token">Ingest token belum diisi.</string>
+    <string name="notif_channel">Langkah hari ini</string>
+    <string name="live_title">%1$s langkah</string>
+    <string name="live_text">%1$d%% dari %2$s</string>
+
     <string name="settings">Server</string>
+    <string name="server_intro">Opsional. Mengirim langkah dan tidur ke server MHealth kamu sendiri tiap 15 menit.</string>
     <string name="server_url">URL server</string>
     <string name="token">Ingest token</string>
     <string name="save">Simpan</string>
     <string name="test_connection">Tes koneksi</string>
     <string name="test_ok">Terhubung: server menerima token (200).</string>
+    <string name="sync_now">Sync sekarang</string>
+    <string name="working">Memproses…</string>
+    <string name="last_sync">Sync terakhir yang berhasil: %1$s</string>
+    <string name="never">belum pernah</string>
+    <string name="result_ok">Terkirim %1$d sampel langkah dan %2$d sampel tidur.</string>
+    <string name="result_empty">Terhubung, tapi belum ada yang perlu dikirim.</string>
+    <string name="result_error">Error: %1$s</string>
+    <string name="auth_error">Token salah (401). Cek ingest token.</string>
+    <string name="no_token">Ingest token belum diisi.</string>
+
+    <string name="widget_steps">Langkah</string>
+    <string name="widget_sleep">Tidur</string>
+    <string name="widget_summary">Langkah dan tidur</string>
+    <string name="widget_strip">Strip langkah dan tidur</string>
+    <string name="widget_steps_desc">Langkah hari ini terhadap target</string>
+    <string name="widget_sleep_desc">Tidur tadi malam</string>
+    <string name="widget_summary_desc">Langkah hari ini dan tidur tadi malam</string>
+    <string name="widget_strip_desc">Langkah dan tidur dalam satu baris</string>
+    <string name="unit_steps">langkah</string>
+    <string name="unit_sleep">tidur</string>
+    <string name="pct_of">%1$d%% dari %2$s</string>
+    <string name="no_data">Belum ada data</string>
 </resources>
