@@ -1,4 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">MHealth</string>
+    <string name="hc_intro">MHealth hanya membaca langkah dan tidur dari Health Connect, lalu mengirimnya ke server kamu sendiri. Tidak ada data lain yang dibaca atau dibagikan.</string>
+    <string name="hc_unavailable">Health Connect belum terpasang di HP ini. Android 13 ke bawah perlu app Health Connect dari Google Play.</string>
+    <string name="hc_install">Pasang Health Connect</string>
+    <string name="perm_missing">Akses ke langkah dan tidur belum diberikan.</string>
+    <string name="perm_ok">Akses ke langkah dan tidur sudah diberikan.</string>
+    <string name="grant">Beri akses</string>
+    <string name="last_sync">Sync terakhir yang berhasil: %1$s</string>
+    <string name="never">belum pernah</string>
+    <string name="sync_now">Sync sekarang</string>
+    <string name="working">Memproses…</string>
+    <string name="result_ok">Terkirim %1$d sampel langkah dan %2$d sampel tidur.</string>
+    <string name="result_error">Error: %1$s</string>
+    <string name="auth_error">Token salah (401). Cek ingest token di pengaturan.</string>
+    <string name="no_token">Ingest token belum diisi.</string>
+    <string name="settings">Server</string>
+    <string name="server_url">URL server</string>
+    <string name="token">Ingest token</string>
+    <string name="save">Simpan</string>
+    <string name="test_connection">Tes koneksi</string>
+    <string name="test_ok">Terhubung: server menerima token (200).</string>
 </resources>

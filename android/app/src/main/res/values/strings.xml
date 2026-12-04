@@ -1,4 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">MHealth</string>
+    <string name="hc_intro">MHealth reads only your steps and sleep from Health Connect and uploads them to your own server. Nothing else is read or shared.</string>
+    <string name="hc_unavailable">Health Connect is not installed on this phone. Android 13 and below need the Health Connect app from Google Play.</string>
+    <string name="hc_install">Install Health Connect</string>
+    <string name="perm_missing">Access to steps and sleep has not been granted yet.</string>
+    <string name="perm_ok">Access to steps and sleep granted.</string>
+    <string name="grant">Grant access</string>
+    <string name="last_sync">Last successful sync: %1$s</string>
+    <string name="never">never</string>
+    <string name="sync_now">Sync now</string>
+    <string name="working">Working…</string>
+    <string name="result_ok">Sent %1$d step samples and %2$d sleep samples.</string>
+    <string name="result_error">Error: %1$s</string>
+    <string name="auth_error">Wrong token (401). Check the ingest token in settings.</string>
+    <string name="no_token">No ingest token set.</string>
+    <string name="settings">Server</string>
+    <string name="server_url">Server URL</string>
+    <string name="token">Ingest token</string>
+    <string name="save">Save</string>
+    <string name="test_connection">Test connection</string>
+    <string name="test_ok">Connected: server accepted the token (200).</string>
 </resources>
