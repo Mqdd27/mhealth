@@ -42,8 +42,8 @@ docker compose up -d --build
 Deploy ke server (tanpa clone repo di server, `.env` di server tidak tersentuh):
 
 ```sh
-git archive HEAD | ssh <server> 'mkdir -p ~/mhealth && tar -x -C ~/mhealth'
-ssh <server> 'cd ~/mhealth && docker compose up -d --build'
+git archive HEAD | ssh <server> 'tar -x -C /opt/mhealth'
+ssh <server> 'cd /opt/mhealth && docker compose up -d --build'
 ```
 
 Env vars:
