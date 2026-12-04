@@ -2,6 +2,13 @@
 
 Dashboard self-hosted untuk data sleep & steps dari Apple Health. Server Go (stdlib + SQLite pure-Go, tanpa CGO) dengan UI Svelte yang di-embed ke dalam satu binary.
 
+## Tech stack
+
+- **Go**: server pakai stdlib `net/http`, SQLite pure-Go (`modernc.org/sqlite`, tanpa CGO), satu binary statis.
+- **Svelte + Vite**: UI di `web/`, hasil build `web/dist` di-embed ke binary Go.
+- **Docker**: multi-stage build (`node:24` → `golang:1.27` → `scratch`).
+- Node hanya dipakai untuk build UI, test UI, dan `scripts/demo.mjs`. Tidak dipakai saat runtime.
+
 ## Build & jalankan
 
 Butuh Go ≥ 1.27 dan Node ≥ 20 (Node hanya untuk build UI).
@@ -30,6 +37,13 @@ Image `scratch` sekitar 15 MB, jalan sebagai non-root, data di volume `/data`.
 ```sh
 echo "INGEST_TOKEN=$(openssl rand -hex 24)" > .env   # tambah NAME, AUTH_USER, AUTH_PASS kalau perlu
 docker compose up -d --build
+```
+
+Deploy ke server (tanpa clone repo di server, `.env` di server tidak tersentuh):
+
+```sh
+git archive HEAD | ssh <server> 'mkdir -p ~/mhealth && tar -x -C ~/mhealth'
+ssh <server> 'cd ~/mhealth && docker compose up -d --build'
 ```
 
 Env vars:
