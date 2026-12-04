@@ -48,8 +48,8 @@ jobs:
         run: |
           props="-PversionName=${{ steps.ver.outputs.name }} -PversionCode=$GITHUB_RUN_NUMBER"
           if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
-            KEYSTORE_PATH="$RUNNER_TEMP/release.jks" ./gradlew assembleRelease $props
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.p12"
+            KEYSTORE_PATH="$RUNNER_TEMP/release.p12" ./gradlew assembleRelease $props
             src=app/build/outputs/apk/release/app-release.apk
           else
             echo "No signing secrets: building debug APK (debug-signed, installable)."
