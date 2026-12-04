@@ -7,6 +7,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -18,6 +20,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Icon
@@ -42,6 +46,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 /** Wallpaper colors on Android 12+, the Material baseline (the Figma palette) before that. Widgets use it too. */
 fun colorScheme(context: Context, dark: Boolean): ColorScheme = when {
@@ -85,18 +90,23 @@ fun Chip(text: String, container: Color, content: Color) = Text(
 
 @Composable
 fun StatTile(@DrawableRes icon: Int, value: String, label: String, tint: Color, modifier: Modifier = Modifier) = Column(
-    modifier.clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(12.dp),
+    modifier.fillMaxHeight().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(12.dp),
     verticalArrangement = Arrangement.spacedBy(4.dp),
 ) {
     Icon(painterResource(icon), null, Modifier.size(24.dp), tint = tint)
     Spacer(Modifier.height(4.dp))
-    Text(value, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
-    Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+    // A third of a phone is ~85dp of text: "312 kkal" at 22sp does not always fit, so it shrinks instead of clipping.
+    BasicText(
+        value, style = MaterialTheme.typography.titleLarge.copy(color = MaterialTheme.colorScheme.onSurface), maxLines = 1,
+        autoSize = TextAutoSize.StepBased(minFontSize = 14.sp, maxFontSize = MaterialTheme.typography.titleLarge.fontSize),
+    )
+    Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
 }
 
+/** Tiles share the height of the tallest, so a label that wraps does not make the row ragged. */
 @Composable
 fun StatRow(content: @Composable RowScope.() -> Unit) =
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), content = content)
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp), content = content)
 
 /** Ring progress; the stroke is 7% of the size like the Figma ring. */
 @Composable
@@ -160,7 +170,7 @@ fun BarChart(bars: List<Bar>, goal: Long, strong: Color, weak: Color, modifier: 
             }
         }
         // Goal line, measured from the bottom of the plot (above the 20dp day label + 6dp gap).
-        Canvas(Modifier.fillMaxWidth().height(plotHeight + 26.dp).align(Alignment.BottomStart)) {
+        if (goal > 0) Canvas(Modifier.fillMaxWidth().height(plotHeight + 26.dp).align(Alignment.BottomStart)) {
             val y = size.height - 26.dp.toPx() - plotHeight.toPx() * (goal / max)
             drawLine(outline, Offset(0f, y), Offset(size.width, y), 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx())))
         }

@@ -242,7 +242,7 @@ fun HomeScreen(vm: MainViewModel, s: Snapshot, requestPermission: () -> Unit, op
 
 @Composable
 private fun TimeTile(icon: Int, time: String, label: String, modifier: Modifier) = Row(
-    modifier.clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surface).padding(horizontal = 12.dp, vertical = 10.dp),
+    modifier.clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLowest).padding(horizontal = 12.dp, vertical = 10.dp),
     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
 ) {
     Icon(painterResource(icon), null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.tertiary)

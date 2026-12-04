@@ -25,7 +25,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     var height by mutableStateOf(settings.heightCm.toString())
     var weight by mutableStateOf(settings.weightKg.toString())
     var stepGoal by mutableStateOf(settings.stepGoal.toString())
-    var sleepGoal by mutableStateOf((settings.sleepGoalMin / 60.0).toString().removeSuffix(".0"))
+    var sleepGoal by mutableStateOf(hours(settings.sleepGoalMin))
     var profileSaved by mutableStateOf(false); private set
 
     // Server form
@@ -64,10 +64,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         height = settings.heightCm.toString()
         weight = settings.weightKg.toString()
         stepGoal = settings.stepGoal.toString()
+        sleepGoal = hours(settings.sleepGoalMin)
         profileSaved = true
         refresh()
         viewModelScope.launch { Widgets.refresh(ctx) }
     }
+
+    private fun hours(min: Int) = (min / 60.0).toString().removeSuffix(".0")
 
     fun profileEdited() { profileSaved = false }
 
