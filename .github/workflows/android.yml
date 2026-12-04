@@ -1,0 +1,80 @@
+name: android
+
+on:
+  push:
+    tags: ["android-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    working-directory: android
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Version
+        id: ver
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            name="${GITHUB_REF_NAME#android-v}"
+          else
+            name="0.0.0-dev.${GITHUB_RUN_NUMBER}"
+          fi
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "apk=mhealth-v$name.apk" >> "$GITHUB_OUTPUT"
+
+      - name: Test
+        run: ./gradlew test --stacktrace
+
+      - name: Build APK
+        run: |
+          props="-PversionName=${{ steps.ver.outputs.name }} -PversionCode=$GITHUB_RUN_NUMBER"
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            KEYSTORE_PATH="$RUNNER_TEMP/release.jks" ./gradlew assembleRelease $props
+            src=app/build/outputs/apk/release/app-release.apk
+          else
+            echo "No signing secrets: building debug APK (debug-signed, installable)."
+            ./gradlew assembleDebug $props
+            src=app/build/outputs/apk/debug/app-debug.apk
+          fi
+          cp "$src" "$GITHUB_WORKSPACE/${{ steps.ver.outputs.apk }}"
+
+      - name: Release
+        if: github.ref_type == 'tag'
+        working-directory: ${{ github.workspace }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" "${{ steps.ver.outputs.apk }}" --title "Android ${{ steps.ver.outputs.name }}" --notes "MHealth Android app ${{ steps.ver.outputs.name }}. Install the .apk directly."
+
+      - name: Upload artifact (manual runs only)
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.ver.outputs.apk }}
+          path: ${{ github.workspace }}/${{ steps.ver.outputs.apk }}
+
+      - name: Summary (manual runs only)
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: ${{ github.workspace }}
+        run: |
+          echo "### Not a release" >> "$GITHUB_STEP_SUMMARY"
+          echo "Manual run: \`${{ steps.ver.outputs.apk }}\` is attached as a run artifact, which GitHub wraps in a .zip. Unzip it to get the APK. Push an \`android-v*\` tag for a real release with a plain .apk." >> "$GITHUB_STEP_SUMMARY"

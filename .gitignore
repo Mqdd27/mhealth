@@ -8,3 +8,11 @@ PRODUCT.md
 DESIGN.md
 .impeccable/
 *.shortcut
+android/**/build/
+android/.gradle/
+.gradle/
+local.properties
+*.jks
+*.keystore
+android/.idea/
+*.iml
