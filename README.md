@@ -78,3 +78,37 @@ python3 scripts/make-shortcut.py http://<ip-server>:8080   # → "MHealth Sync.s
 Shortcut mengambil steps per jam dan sleep 2 hari terakhir, lalu mengirimnya sebagai kolom (`steps_start`, `steps_end`, `steps_value`, `steps_source`, sama untuk `sleep_*`), tiap kolom berisi daftar yang dipisah baris baru. Format array `{"steps":[{start,end,value,source}],"sleep":[...]}` juga diterima.
 
 Kirim ulang aman: sample di-dedupe per `(type, start, end, source)`.
+
+## Android app (android/)
+
+Native Android app (Kotlin, Jetpack Compose) that reads steps and sleep from Health Connect and uploads them to this server's `POST /api/ingest`. It is a separate Gradle project and does not affect the Go build.
+
+**Does:** reads steps and sleep sessions (with stages) from Health Connect, uploads them every 15 minutes in the background (WorkManager, only when online) and on "Sync now", shows the last sync time and result.
+**Does not:** write to Health Connect, read any other data type, or send data anywhere except the server URL you enter.
+
+Sleep is sent as one sample per Health Connect stage, using the stage names the dashboard reads (`Deep`, `Core` for light sleep, `REM`, `Awake`, `Asleep` when the session has no stages). Re-sending overlapping data is safe: the server dedupes on `(type, start, end, source)`.
+
+### Install
+
+1. Download `mhealth-vX.Y.Z.apk` from [Releases](https://github.com/Mqdd27/mhealth/releases).
+2. Allow "Install unknown apps" for your browser or file manager.
+3. Open the APK, then in the app: grant access to steps and sleep, enter the server URL and `INGEST_TOKEN`, tap "Test connection".
+
+Requirements:
+
+- Android 14+ has Health Connect built in. Android 13 and below must install Health Connect from Google Play (the app links to it).
+- Samsung Health must sync to Health Connect: Samsung Health → Settings → Health Connect, allow steps and sleep.
+
+Without signing secrets, CI builds a debug-signed APK with a fresh key each run, so an update will not install over an older version: uninstall first. Add the `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` repo secrets to get release-signed APKs that update in place.
+
+### Release
+
+```sh
+git tag android-v0.1.0 && git push origin android-v0.1.0
+```
+
+`.github/workflows/android.yml` runs the unit tests, builds the APK, and attaches `mhealth-v0.1.0.apk` to a GitHub Release. Version name comes from the tag, version code from the run number. A manual run (workflow_dispatch) only uploads a zipped run artifact, not a release. Tests: `cd android && ./gradlew test`.
+
+### Privacy
+
+Health data goes only to the server you configure. The token is stored encrypted with an Android Keystore key and is never committed or logged.
