@@ -1,7 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">MHealth</string>
-    <string name="hc_intro">MHealth reads only your steps and sleep from Health Connect and uploads them to your own server. Nothing else is read or shared.</string>
+    <string name="steps_title">Phone steps</string>
+    <string name="steps_intro">Counts steps with this phone\'s own step sensor, so steps work without Samsung Health or Health Connect. A quiet notification stays while counting. Steps from before this was turned on are not available.</string>
+    <string name="steps_no_sensor">This phone has no step sensor.</string>
+    <string name="steps_grant">Allow step counting</string>
+    <string name="steps_today">Counting. Steps today: %1$d</string>
+    <string name="battery_hint">Samsung may stop counting in the background. Allow MHealth to run without battery restrictions.</string>
+    <string name="battery_button">Allow background</string>
+    <string name="notif_channel">Step counting</string>
+    <string name="notif_text">Counting steps</string>
+    <string name="hc_title">Health Connect (sleep)</string>
+    <string name="hc_intro">Optional. MHealth reads only steps and sleep from Health Connect and uploads them to your own server. Nothing else is read or shared.</string>
     <string name="hc_unavailable">Health Connect is not installed on this phone. Android 13 and below need the Health Connect app from Google Play.</string>
     <string name="hc_install">Install Health Connect</string>
     <string name="perm_missing">Access to steps and sleep has not been granted yet.</string>
@@ -12,7 +22,7 @@
     <string name="sync_now">Sync now</string>
     <string name="working">Working…</string>
     <string name="result_ok">Sent %1$d step samples and %2$d sleep samples.</string>
-    <string name="result_empty">Connected, but Health Connect has no steps or sleep from the last 24 hours. Check that Samsung Health (or your fitness app) syncs to Health Connect.</string>
+    <string name="result_empty">Connected, but there are no steps or sleep to send yet. Walk a bit with phone step counting on, then sync again.</string>
     <string name="result_error">Error: %1$s</string>
     <string name="auth_error">Wrong token (401). Check the ingest token in settings.</string>
     <string name="no_token">No ingest token set.</string>

@@ -1,8 +1,12 @@
 package id.my.mqdd.mhealth
 
+import android.Manifest
+import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -56,8 +60,9 @@ class MainActivity : ComponentActivity() {
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
                         Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
+                        HomeCard()
+                        PhoneStepsCard()
                         HealthConnectCard()
-                        if (vm.granted) HomeCard()
                         SettingsCard()
                     }
                 }
@@ -67,6 +72,7 @@ class MainActivity : ComponentActivity() {
 
     @Composable
     private fun HealthConnectCard() = Section {
+        Text(stringResource(R.string.hc_title), style = MaterialTheme.typography.titleMedium)
         Text(stringResource(R.string.hc_intro))
         when {
             vm.sdkStatus != HealthConnectClient.SDK_AVAILABLE -> {
@@ -80,6 +86,36 @@ class MainActivity : ComponentActivity() {
             }
             else -> Text(stringResource(R.string.perm_ok))
         }
+    }
+
+    @Composable
+    private fun PhoneStepsCard() = Section {
+        Text(stringResource(R.string.steps_title), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.steps_intro))
+        when {
+            !vm.hasStepSensor -> Text(stringResource(R.string.steps_no_sensor))
+            !vm.stepPermission -> {
+                val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { vm.refresh() }
+                Button(onClick = { launcher.launch(stepPermissions()) }) { Text(stringResource(R.string.steps_grant)) }
+            }
+            else -> {
+                Text(stringResource(R.string.steps_today, vm.stepsToday))
+                if (!vm.batteryUnrestricted) {
+                    Text(stringResource(R.string.battery_hint))
+                    OutlinedButton(onClick = ::askBatteryUnrestricted) { Text(stringResource(R.string.battery_button)) }
+                }
+            }
+        }
+    }
+
+    private fun stepPermissions(): Array<String> = buildList {
+        if (Build.VERSION.SDK_INT >= 29) add(Manifest.permission.ACTIVITY_RECOGNITION)
+        if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS)
+    }.toTypedArray()
+
+    @SuppressLint("BatteryLife") // sideloaded app; the user asked for background counting
+    private fun askBatteryUnrestricted() {
+        startActivity(Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, "package:$packageName".toUri()))
     }
 
     @Composable

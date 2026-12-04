@@ -83,7 +83,9 @@ Kirim ulang aman: sample di-dedupe per `(type, start, end, source)`.
 
 Native Android app (Kotlin, Jetpack Compose) that reads steps and sleep from Health Connect and uploads them to this server's `POST /api/ingest`. It is a separate Gradle project and does not affect the Go build.
 
-**Does:** reads steps and sleep sessions (with stages) from Health Connect, uploads them every 15 minutes in the background (WorkManager, only when online) and on "Sync now", shows the last sync time and result.
+**Does:** counts steps with the phone's own step sensor (hourly, source `Phone`), reads steps and sleep sessions (with stages) from Health Connect when granted, uploads them every 15 minutes in the background (WorkManager, only when online) and on "Sync now", shows the last sync time and result.
+
+Phone step counting exists because Samsung Health often does not write steps to Health Connect. Android only delivers step sensor events to foreground apps, so counting runs as a foreground service with a quiet notification and restarts after reboot. Steps from before it was turned on are not available. On Samsung, allow MHealth to run without battery restrictions (the app has a button for it).
 **Does not:** write to Health Connect, read any other data type, or send data anywhere except the server URL you enter.
 
 Sleep is sent as one sample per Health Connect stage, using the stage names the dashboard reads (`Deep`, `Core` for light sleep, `REM`, `Awake`, `Asleep` when the session has no stages). Re-sending overlapping data is safe: the server dedupes on `(type, start, end, source)`.

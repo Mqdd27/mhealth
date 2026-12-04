@@ -1,6 +1,7 @@
 package id.my.mqdd.mhealth
 
 import android.content.Context
+import android.util.Log
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.Record
@@ -43,29 +44,13 @@ suspend fun runSync(context: Context): SyncOutcome {
 
 private suspend fun upload(context: Context, settings: Settings): SyncOutcome {
     if (settings.token.isBlank()) return SyncOutcome.Failed(context.getString(R.string.no_token), retry = false)
-    if (HealthConnectClient.getSdkStatus(context) != HealthConnectClient.SDK_AVAILABLE) {
-        return SyncOutcome.Failed(context.getString(R.string.hc_unavailable), retry = false)
-    }
-    val hc = HealthConnectClient.getOrCreate(context)
     val now = Instant.now()
     val zone = ZoneId.systemDefault()
-    val (steps, sleep) = try {
-        if (!hc.permissionController.getGrantedPermissions().containsAll(READ_PERMISSIONS)) {
-            return SyncOutcome.Failed(context.getString(R.string.perm_missing), retry = false)
-        }
-        val steps = readAll(hc, StepsRecord::class, stepsFrom(now, settings.lastWindowEnd), now).map {
-            StepsIn(it.startTime, it.endTime, it.startZoneOffset, it.count, it.metadata.dataOrigin.packageName)
-        }
-        val sleep = readAll(hc, SleepSessionRecord::class, sleepFrom(now), now).map { s ->
-            SleepIn(s.startTime, s.endTime, s.startZoneOffset, s.metadata.dataOrigin.packageName,
-                s.stages.map { StageIn(it.startTime, it.endTime, it.stage) })
-        }
-        stepsSamples(steps, zone) to sleepSamples(sleep, zone)
-    } catch (e: SecurityException) {
-        // e.g. background read without READ_HEALTH_DATA_IN_BACKGROUND
-        return SyncOutcome.Failed(e.message ?: context.getString(R.string.perm_missing), retry = false)
-    }
+    val phone = phoneSamples(StepStore.load(context).hours, now.minus(PHONE_LOOKBACK), zone)
+    val (hcSteps, sleep) = readHealthConnect(context, settings, now, zone)
+    val steps = phone + hcSteps
 
+    StepService.start(context) // no-op if running; restarts it after Samsung killed it, when allowed
     for (body in batches(steps, sleep)) {
         when (val r = Api.post(settings.baseUrl, settings.token, body)) {
             is PostResult.Ok -> Unit
@@ -77,6 +62,27 @@ private suspend fun upload(context: Context, settings: Settings): SyncOutcome {
     settings.lastWindowEnd = now
     settings.lastSuccessAt = now
     return SyncOutcome.Ok(steps.size, sleep.size)
+}
+
+/** Health Connect is optional (phone steps work without it): unavailable, not granted, or denied means nothing from it. */
+private suspend fun readHealthConnect(context: Context, settings: Settings, now: Instant, zone: ZoneId): Pair<List<Sample>, List<Sample>> {
+    if (HealthConnectClient.getSdkStatus(context) != HealthConnectClient.SDK_AVAILABLE) return emptyList<Sample>() to emptyList()
+    val hc = HealthConnectClient.getOrCreate(context)
+    return try {
+        if (!hc.permissionController.getGrantedPermissions().containsAll(READ_PERMISSIONS)) return emptyList<Sample>() to emptyList()
+        val steps = readAll(hc, StepsRecord::class, stepsFrom(now, settings.lastWindowEnd), now).map {
+            StepsIn(it.startTime, it.endTime, it.startZoneOffset, it.count, it.metadata.dataOrigin.packageName)
+        }
+        val sleep = readAll(hc, SleepSessionRecord::class, sleepFrom(now), now).map { s ->
+            SleepIn(s.startTime, s.endTime, s.startZoneOffset, s.metadata.dataOrigin.packageName,
+                s.stages.map { StageIn(it.startTime, it.endTime, it.stage) })
+        }
+        stepsSamples(steps, zone) to sleepSamples(sleep, zone)
+    } catch (e: SecurityException) {
+        // e.g. background read without READ_HEALTH_DATA_IN_BACKGROUND; phone steps still go out
+        Log.w("mhealth", "Health Connect read denied: ${e.message}")
+        emptyList<Sample>() to emptyList()
+    }
 }
 
 private suspend fun <T : Record> readAll(hc: HealthConnectClient, type: KClass<T>, from: Instant, to: Instant): List<T> {

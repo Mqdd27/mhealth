@@ -10,6 +10,8 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import android.os.PowerManager
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -28,18 +30,29 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private val fmt = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM).withZone(ZoneId.systemDefault())
 
-    /** Re-reads Health Connect status and stored results; called on every resume. */
+    var hasStepSensor by mutableStateOf(true); private set
+    var stepPermission by mutableStateOf(false); private set
+    var stepsToday by mutableStateOf(0L); private set
+    var batteryUnrestricted by mutableStateOf(true); private set
+
+    /** Re-reads permissions, step counts and stored results; called on every resume. */
     fun refresh() {
         val ctx = getApplication<Application>()
-        sdkStatus = HealthConnectClient.getSdkStatus(ctx)
+        hasStepSensor = StepService.hasSensor(ctx)
+        stepPermission = StepService.hasPermission(ctx)
+        if (stepPermission) StepService.start(ctx)
+        val midnight = LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant()
+        stepsToday = stepsSince(StepStore.load(ctx).hours, midnight)
+        batteryUnrestricted = ctx.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName)
         lastSync = settings.lastSuccessAt?.let(fmt::format)
         lastResult = settings.lastResult
+        if (settings.token.isNotBlank() && !settings.authFailed) SyncWorker.schedule(ctx)
+        sdkStatus = HealthConnectClient.getSdkStatus(ctx)
         if (sdkStatus != HealthConnectClient.SDK_AVAILABLE) return
         viewModelScope.launch {
             granted = runCatching {
                 HealthConnectClient.getOrCreate(ctx).permissionController.getGrantedPermissions().containsAll(READ_PERMISSIONS)
             }.getOrDefault(false)
-            if (granted && settings.token.isNotBlank() && !settings.authFailed) SyncWorker.schedule(ctx)
         }
     }
 

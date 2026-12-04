@@ -1,7 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">MHealth</string>
-    <string name="hc_intro">MHealth hanya membaca langkah dan tidur dari Health Connect, lalu mengirimnya ke server kamu sendiri. Tidak ada data lain yang dibaca atau dibagikan.</string>
+    <string name="steps_title">Langkah dari HP</string>
+    <string name="steps_intro">Menghitung langkah pakai sensor langkah HP ini sendiri, jadi tidak perlu Samsung Health atau Health Connect. Ada notifikasi kecil selama menghitung. Langkah sebelum fitur ini aktif tidak bisa diambil.</string>
+    <string name="steps_no_sensor">HP ini tidak punya sensor langkah.</string>
+    <string name="steps_grant">Izinkan hitung langkah</string>
+    <string name="steps_today">Sedang menghitung. Langkah hari ini: %1$d</string>
+    <string name="battery_hint">Samsung bisa menghentikan penghitungan di background. Izinkan MHealth jalan tanpa batasan baterai.</string>
+    <string name="battery_button">Izinkan di background</string>
+    <string name="notif_channel">Hitung langkah</string>
+    <string name="notif_text">Menghitung langkah</string>
+    <string name="hc_title">Health Connect (tidur)</string>
+    <string name="hc_intro">Opsional. MHealth hanya membaca langkah dan tidur dari Health Connect, lalu mengirimnya ke server kamu sendiri. Tidak ada data lain yang dibaca atau dibagikan.</string>
     <string name="hc_unavailable">Health Connect belum terpasang di HP ini. Android 13 ke bawah perlu app Health Connect dari Google Play.</string>
     <string name="hc_install">Pasang Health Connect</string>
     <string name="perm_missing">Akses ke langkah dan tidur belum diberikan.</string>
@@ -12,7 +22,7 @@
     <string name="sync_now">Sync sekarang</string>
     <string name="working">Memproses…</string>
     <string name="result_ok">Terkirim %1$d sampel langkah dan %2$d sampel tidur.</string>
-    <string name="result_empty">Terhubung, tapi Health Connect tidak punya data langkah atau tidur 24 jam terakhir. Cek apakah Samsung Health (atau app fitness kamu) sync ke Health Connect.</string>
+    <string name="result_empty">Terhubung, tapi belum ada langkah atau tidur untuk dikirim. Jalan sebentar dengan hitung langkah HP aktif, lalu sync lagi.</string>
     <string name="result_error">Error: %1$s</string>
     <string name="auth_error">Token salah (401). Cek ingest token di pengaturan.</string>
     <string name="no_token">Ingest token belum diisi.</string>
