@@ -37,7 +37,7 @@ class RestoreTest {
             Span(Instant.parse("2026-12-03T19:05:00Z"), Instant.parse("2026-12-03T23:34:00Z")),
         )
         val night = Night(asleep)
-        val nights = restoredScreen(nightSamples(night, wib), emptyList())
+        val nights = restoredScreen(nightSamples(night, wib), emptyList(), wib)
         assertEquals(1, nights.size)
         val w = nightWindow(LocalDate.of(2026, 12, 4), wib)
         assertEquals(night, detectNight(nights.single(), emptyMap(), w, w.end))
@@ -46,6 +46,6 @@ class RestoreTest {
     @Test fun nightsThePhoneAlreadyHasAreSkipped() {
         val night = Night(listOf(Span(Instant.parse("2026-12-03T16:10:00Z"), Instant.parse("2026-12-03T23:34:00Z"))))
         val local = listOf(ScreenEvent(Instant.parse("2026-12-03T20:00:00Z"), true))
-        assertTrue(restoredScreen(nightSamples(night, wib), local).isEmpty())
+        assertTrue(restoredScreen(nightSamples(night, wib), local, wib).isEmpty())
     }
 }

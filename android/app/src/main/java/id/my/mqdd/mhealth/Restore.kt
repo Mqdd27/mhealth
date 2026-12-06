@@ -6,6 +6,7 @@ package id.my.mqdd.mhealth
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.time.Instant
+import java.time.ZoneId
 
 @Serializable
 data class DataResponse(val steps: List<Sample>, val sleep: List<Sample>)
@@ -31,7 +32,7 @@ fun restoredMinutes(steps: List<Sample>, localHours: Set<Long>): Map<Long, Long>
  * Server sleep samples back to the screen events that produce the same night: screen off when
  * asleep, on during each awake break and at wake-up. One list per night; nights the phone already has events in are skipped.
  */
-fun restoredScreen(sleep: List<Sample>, local: List<ScreenEvent>): List<List<ScreenEvent>> {
+fun restoredScreen(sleep: List<Sample>, local: List<ScreenEvent>, zone: ZoneId): List<List<ScreenEvent>> {
     val spans = sleep.filter { it.source == PHONE_SOURCE }
         .map { Triple(Instant.parse(it.start), Instant.parse(it.end), it.value.content == "Awake") }
         .sortedBy { it.first }
@@ -42,8 +43,9 @@ fun restoredScreen(sleep: List<Sample>, local: List<ScreenEvent>): List<List<Scr
         if (last != null && last.last().second == s.first) last += s else nights += mutableListOf(s)
     }
     return nights.filter { n -> local.none { it.at >= n.first().first && it.at <= n.last().second } }.map { n ->
-        // "On" just before: with no earlier event the night would be read as starting at 18:00.
-        listOf(ScreenEvent(n.first().first.minusSeconds(60), true), ScreenEvent(n.first().first, false)) +
+        // Screen "on" from the start of the night's window: with no earlier event the evening counts as asleep.
+        val window = nightWindow(n.last().second.atZone(zone).toLocalDate(), zone)
+        listOf(ScreenEvent(minOf(window.start, n.first().first), true), ScreenEvent(n.first().first, false)) +
             n.filter { it.third }.flatMap { listOf(ScreenEvent(it.first, true), ScreenEvent(it.second, false)) } +
             ScreenEvent(n.last().second, true)
     }

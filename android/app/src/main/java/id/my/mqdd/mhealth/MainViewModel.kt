@@ -115,7 +115,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     val store = Store.of(ctx)
                     val localHours = store.stepMinutes(from, now).keys.map { it / 60 * 3600 }.toSet()
                     val minutes = restoredMinutes(r.data.steps, localHours)
-                    val nights = restoredScreen(r.data.sleep, store.screenEvents(from, now))
+                    val nights = restoredScreen(r.data.sleep, store.screenEvents(from, now), java.time.ZoneId.systemDefault())
                     store.restore(minutes, nights.flatten())
                     ctx.getString(R.string.restore_ok, minutes.keys.map { it / 60 }.toSet().size, nights.size)
                 }
