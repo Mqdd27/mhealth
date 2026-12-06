@@ -14,9 +14,22 @@ class PhoneStepsTest {
     private val day = LocalDate.of(2026, 12, 4)
 
     @Test fun counterDeltas() {
-        assertEquals(0L, stepDelta(null, 5000)) // first reading is a baseline
-        assertEquals(100L, stepDelta(5000, 5100))
-        assertEquals(40L, stepDelta(9000, 40)) // reboot reset the counter
+        assertEquals(0L, stepDelta(null, 5000, rebooted = false)) // first reading is a baseline
+        assertEquals(100L, stepDelta(5000, 5100, rebooted = false))
+        assertEquals(40L, stepDelta(9000, 40, rebooted = true)) // reboot reset the counter
+    }
+
+    /** Issue #2: batched events stored out of order must not add the whole counter. */
+    @Test fun lateEventInSameBootAddsNothing() {
+        assertEquals(0L, stepDelta(10_100, 10_050, rebooted = false))
+        // Readings 10_000 → 10_100 → (late) 10_050 → 10_200: total is the real 200, not 10_250.
+        var last: Long? = null
+        var total = 0L
+        for (c in listOf(10_000L, 10_100L, 10_050L, 10_200L)) {
+            total += stepDelta(last, c, rebooted = false)
+            if (last == null || c >= last) last = c
+        }
+        assertEquals(200L, total)
     }
 
     @Test fun minutesSumIntoHours() {

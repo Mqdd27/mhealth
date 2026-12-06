@@ -41,6 +41,9 @@ import java.time.ZoneId
 class StepService : Service(), SensorEventListener {
     private val sensors by lazy { getSystemService(SensorManager::class.java) }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    /** One thread, first in first out: counter readings must be stored in the order the sensor sent them (issue #2). */
+    private val counterWriter = Dispatchers.IO.limitedParallelism(1)
+    private val boot by lazy { android.provider.Settings.Global.getLong(contentResolver, android.provider.Settings.Global.BOOT_COUNT, -1) }
     private var notifiedAt = 0L
     private var widgetsAt = 0L
 
@@ -75,8 +78,8 @@ class StepService : Service(), SensorEventListener {
         // e.timestamp is elapsedRealtimeNanos of the step, so batched events land in the right minute.
         val at = Instant.now().minusNanos(SystemClock.elapsedRealtimeNanos() - e.timestamp)
         val count = e.values[0].toLong()
-        scope.launch {
-            Store.of(this@StepService).recordCounter(count, at)
+        scope.launch(counterWriter) {
+            Store.of(this@StepService).recordCounter(count, at, boot)
             refresh(force = false)
         }
     }

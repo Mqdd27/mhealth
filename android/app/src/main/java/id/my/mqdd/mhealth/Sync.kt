@@ -35,7 +35,9 @@ private suspend fun upload(context: Context, settings: Settings): SyncOutcome {
     val zone = ZoneId.systemDefault()
     val store = Store.of(context)
     store.prune(now)
-    val steps = phoneSamples(hourly(store.stepMinutes(now.minus(PHONE_LOOKBACK), now.plusSeconds(60))), now.minus(PHONE_LOOKBACK), zone)
+    val resend = store.resendAll
+    val since = now.minus(if (resend) Store.KEEP else PHONE_LOOKBACK)
+    val steps = phoneSamples(hourly(store.stepMinutes(since, now.plusSeconds(60))), since, zone)
     val today = LocalDate.now(zone)
     val sleep = (0..SLEEP_DAYS).map { today.minusDays(it) }.map { nightWindow(it, zone) }.filter { it.end <= now }.flatMap { w ->
         val night = detectNight(store.screenEvents(w.start, w.end), store.stepMinutes(w.start, w.end), w, now)
@@ -51,6 +53,7 @@ private suspend fun upload(context: Context, settings: Settings): SyncOutcome {
             is PostResult.Retryable -> return SyncOutcome.Failed(r.message, retry = true)
         }
     }
+    if (resend) store.resendDone()
     settings.lastSuccessAt = now
     return SyncOutcome.Ok(steps.size, sleep.size)
 }

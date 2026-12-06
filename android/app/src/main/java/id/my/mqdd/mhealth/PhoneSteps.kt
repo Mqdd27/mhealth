@@ -16,14 +16,18 @@ val PHONE_LOOKBACK: Duration = Duration.ofHours(48)
 
 /**
  * Steps since the previous counter reading. The first reading is only a baseline.
- * A counter lower than before means the phone rebooted, so all of it is new.
- * ponytail: a reboot followed by more steps than the old counter is missed; Settings.Global.BOOT_COUNT fixes that if it matters.
+ * After a reboot the counter restarted at 0, so all of it is new. Within one boot a lower reading is a
+ * stale event that arrived late and adds nothing: treating it as a reboot added the whole counter (issue #2).
  */
-fun stepDelta(last: Long?, count: Long): Long = when {
+fun stepDelta(last: Long?, count: Long, rebooted: Boolean): Long = when {
     last == null -> 0
-    count < last -> count
+    rebooted -> count
+    count < last -> 0
     else -> count - last
 }
+
+/** A minute with more steps than this is not walking or running (sprinters reach ~250). */
+const val MAX_STEPS_PER_MIN = 250
 
 /** Epoch minute → steps, summed into hours (epoch second of the hour start). UTC-aligned = local hours in whole-hour zones like WIB. */
 fun hourly(minutes: Map<Long, Long>): Map<Long, Long> =

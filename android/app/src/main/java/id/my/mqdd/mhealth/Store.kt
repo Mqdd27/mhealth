@@ -11,7 +11,7 @@ import java.time.Instant
  * Everything the phone measures, on disk: steps per minute, screen on/off events, the last counter reading.
  * Written by [StepService], read by the app, the widgets and the sync.
  */
-class Store private constructor(context: Context) : SQLiteOpenHelper(context, "health.db", null, 1) {
+class Store private constructor(context: Context) : SQLiteOpenHelper(context, "health.db", null, 2) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("CREATE TABLE steps (minute INTEGER PRIMARY KEY, n INTEGER NOT NULL)")
@@ -19,16 +19,31 @@ class Store private constructor(context: Context) : SQLiteOpenHelper(context, "h
         db.execSQL("CREATE TABLE kv (k TEXT PRIMARY KEY, v INTEGER NOT NULL)")
     }
 
-    override fun onUpgrade(db: SQLiteDatabase, old: Int, new: Int) = Unit
+    override fun onUpgrade(db: SQLiteDatabase, old: Int, new: Int) {
+        if (old < 2) {
+            // Issue #2: zero the minutes that got a whole counter value added. Hour-start minutes are skipped,
+            // they hold v0.2's imported hourly totals. Then re-send all history once so the server gets the fix.
+            db.execSQL("UPDATE steps SET n = 0 WHERE n > $MAX_STEPS_PER_MIN AND minute % 60 != 0")
+            putLong(db, RESEND, 1)
+        }
+    }
 
-    /** Adds the steps since the last counter reading to the minute of [at]. */
+    /**
+     * Adds the steps since the last counter reading to the minute of [at]. [boot] is Settings.Global.BOOT_COUNT
+     * (-1 if unknown); a different value than last time means the counter restarted.
+     */
     @Synchronized
-    fun recordCounter(count: Long, at: Instant) {
+    fun recordCounter(count: Long, at: Instant, boot: Long) {
         val db = writableDatabase
         db.beginTransaction()
         try {
-            val delta = stepDelta(long(db, "last"), count)
-            putLong(db, "last", count)
+            val last = long(db, "last")
+            val lastBoot = long(db, "boot")
+            // ponytail: without BOOT_COUNT, a reading under half the last one counts as a reboot (late events differ by far less).
+            val rebooted = if (boot >= 0) lastBoot != null && lastBoot != boot else last != null && count < last / 2
+            val delta = stepDelta(last, count, rebooted)
+            if (rebooted || count >= (last ?: 0)) putLong(db, "last", count)
+            if (boot >= 0) putLong(db, "boot", boot)
             if (delta > 0) {
                 // No UPSERT: Android 8–10 ship SQLite older than 3.24.
                 val minute = at.epochSecond / 60
@@ -68,6 +83,10 @@ class Store private constructor(context: Context) : SQLiteOpenHelper(context, "h
         }
     }
 
+    /** True once after the issue #2 cleanup: the next sync sends all of [KEEP], not just the last 48 h. */
+    val resendAll: Boolean get() = long(readableDatabase, RESEND) == 1L
+    fun resendDone() { writableDatabase.delete("kv", "k = ?", arrayOf(RESEND)) }
+
     val lastStepAt: Instant? get() = long(readableDatabase, "lastStepAt")?.let(Instant::ofEpochMilli)
 
     /** Keeps [KEEP] of history. */
@@ -86,6 +105,7 @@ class Store private constructor(context: Context) : SQLiteOpenHelper(context, "h
 
     companion object {
         val KEEP: Duration = Duration.ofDays(40)
+        private const val RESEND = "resendAll"
 
         @Volatile private var instance: Store? = null
 
