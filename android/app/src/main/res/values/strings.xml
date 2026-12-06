@@ -120,6 +120,14 @@
     <string name="auth_error">Wrong token (401). Check the ingest token.</string>
     <string name="no_token">No ingest token set.</string>
 
+    <string name="restore_title">Restore from server</string>
+    <string name="restore_hint">Brings back the last 40 days of this phone\'s steps and sleep, e.g. after reinstalling. What is already on the phone is kept. Uses the dashboard login (AUTH_USER / AUTH_PASS), not the ingest token; leave it empty if the dashboard has no login.</string>
+    <string name="dash_user">Dashboard username</string>
+    <string name="dash_pass">Dashboard password</string>
+    <string name="restore">Restore</string>
+    <string name="restore_ok">Restored %1$d hours of steps and %2$d nights of sleep.</string>
+    <string name="restore_auth">Wrong dashboard username or password (401).</string>
+
     <string name="widget_steps">Steps</string>
     <string name="widget_sleep">Sleep</string>
     <string name="widget_summary">Steps and sleep</string>

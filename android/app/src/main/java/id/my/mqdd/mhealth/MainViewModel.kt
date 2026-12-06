@@ -100,6 +100,31 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         refresh()
     }
 
+    var restoreResult by mutableStateOf<String?>(null); private set
+
+    /** Restores up to [Store.KEEP] of steps and sleep from the server; what the phone already has stays. */
+    fun restore(user: String, password: String) = work {
+        saveServer()
+        restoreResult = withContext(Dispatchers.IO) {
+            val now = java.time.Instant.now()
+            val from = now.minus(Store.KEEP)
+            when (val r = Api.fetch(settings.baseUrl, user, password, from, now)) {
+                FetchResult.Unauthorized -> ctx.getString(R.string.restore_auth)
+                is FetchResult.Failed -> ctx.getString(R.string.result_error, r.message)
+                is FetchResult.Ok -> {
+                    val store = Store.of(ctx)
+                    val localHours = store.stepMinutes(from, now).keys.map { it / 60 * 3600 }.toSet()
+                    val minutes = restoredMinutes(r.data.steps, localHours)
+                    val nights = restoredScreen(r.data.sleep, store.screenEvents(from, now))
+                    store.restore(minutes, nights.flatten())
+                    ctx.getString(R.string.restore_ok, minutes.keys.map { it / 60 }.toSet().size, nights.size)
+                }
+            }
+        }
+        refresh()
+        Widgets.refresh(ctx)
+    }
+
     private fun work(block: suspend () -> Unit) {
         if (busy) return
         busy = true

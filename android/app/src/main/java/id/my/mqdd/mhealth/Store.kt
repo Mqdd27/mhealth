@@ -83,6 +83,29 @@ class Store private constructor(context: Context) : SQLiteOpenHelper(context, "h
         }
     }
 
+    /** Writes restored history (see Restore.kt); existing rows win. Returns (minutes, screen events) added. */
+    @Synchronized
+    fun restore(minutes: Map<Long, Long>, events: List<ScreenEvent>): Pair<Int, Int> {
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            var m = 0
+            var e = 0
+            for ((minute, n) in minutes) {
+                if (db.insertWithOnConflict("steps", null, ContentValues().apply { put("minute", minute); put("n", n) }, SQLiteDatabase.CONFLICT_IGNORE) != -1L) m++
+            }
+            for (ev in events) {
+                if (db.insertWithOnConflict("screen", null, ContentValues().apply {
+                        put("at", ev.at.toEpochMilli()); put("is_on", if (ev.on) 1 else 0)
+                    }, SQLiteDatabase.CONFLICT_IGNORE) != -1L) e++
+            }
+            db.setTransactionSuccessful()
+            return m to e
+        } finally {
+            db.endTransaction()
+        }
+    }
+
     /** True once after the issue #2 cleanup: the next sync sends all of [KEEP], not just the last 48 h. */
     val resendAll: Boolean get() = long(readableDatabase, RESEND) == 1L
     fun resendDone() { writableDatabase.delete("kv", "k = ?", arrayOf(RESEND)) }

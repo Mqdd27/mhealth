@@ -39,6 +39,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -524,6 +529,17 @@ fun ProfileScreen(vm: MainViewModel, requestPermission: () -> Unit, openBattery:
         Body(stringResource(R.string.last_sync, vm.lastSync ?: stringResource(R.string.never)))
         if (vm.lastResult.isNotBlank()) Body(vm.lastResult)
         Button(vm::syncNow, enabled = !vm.busy) { Text(stringResource(if (vm.busy) R.string.working else R.string.sync_now)) }
+    }
+
+    SectionCard(gap = 12.dp) {
+        CardTitle(stringResource(R.string.restore_title), stringResource(R.string.restore_hint))
+        var user by rememberSaveable { mutableStateOf("") }
+        var password by remember { mutableStateOf("") } // never saved: only needed for this one request
+        OutlinedTextField(user, { user = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.dash_user)) }, singleLine = true)
+        OutlinedTextField(password, { password = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.dash_pass)) }, singleLine = true,
+            visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
+        OutlinedButton({ vm.restore(user, password) }, enabled = !vm.busy) { Text(stringResource(if (vm.busy) R.string.working else R.string.restore)) }
+        vm.restoreResult?.let { Body(it) }
     }
 }
 

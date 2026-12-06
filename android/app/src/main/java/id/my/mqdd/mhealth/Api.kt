@@ -4,11 +4,13 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import okhttp3.Credentials
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
+import java.time.Instant
 import java.util.concurrent.TimeUnit
 
 sealed interface PostResult {
@@ -50,4 +52,37 @@ object Api {
             PostResult.Retryable(e.message ?: e.javaClass.simpleName)
         }
     }
+
+    /**
+     * The dashboard's GET /api/data. It sits behind the dashboard login (basic auth), not the ingest token;
+     * a blank [user] sends no login, for servers without one.
+     */
+    fun fetch(baseUrl: String, user: String, password: String, from: Instant, to: Instant): FetchResult {
+        val request = try {
+            Request.Builder().url("$baseUrl/api/data?from=$from&to=$to").apply {
+                if (user.isNotBlank()) header("Authorization", Credentials.basic(user, password))
+            }.build()
+        } catch (e: IllegalArgumentException) {
+            return FetchResult.Failed("Invalid server URL: $baseUrl")
+        }
+        return try {
+            client.newCall(request).execute().use {
+                when (it.code) {
+                    200 -> FetchResult.Ok(DataJson.decodeFromString(DataResponse.serializer(), it.body.string()))
+                    401 -> FetchResult.Unauthorized
+                    else -> FetchResult.Failed("HTTP ${it.code}")
+                }
+            }
+        } catch (e: IOException) {
+            FetchResult.Failed(e.message ?: e.javaClass.simpleName)
+        } catch (e: kotlinx.serialization.SerializationException) {
+            FetchResult.Failed("Unexpected response: ${e.message?.take(120)}")
+        }
+    }
+}
+
+sealed interface FetchResult {
+    data class Ok(val data: DataResponse) : FetchResult
+    data object Unauthorized : FetchResult
+    data class Failed(val message: String) : FetchResult
 }

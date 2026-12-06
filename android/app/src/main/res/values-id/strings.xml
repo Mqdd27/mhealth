@@ -120,6 +120,14 @@
     <string name="auth_error">Token salah (401). Cek ingest token.</string>
     <string name="no_token">Ingest token belum diisi.</string>
 
+    <string name="restore_title">Pulihkan dari server</string>
+    <string name="restore_hint">Mengambil kembali langkah dan tidur HP ini 40 hari terakhir, misalnya setelah install ulang. Data yang sudah ada di HP tidak ditimpa. Pakai login dashboard (AUTH_USER / AUTH_PASS), bukan ingest token; kosongkan kalau dashboard tanpa login.</string>
+    <string name="dash_user">Username dashboard</string>
+    <string name="dash_pass">Password dashboard</string>
+    <string name="restore">Pulihkan</string>
+    <string name="restore_ok">Dipulihkan %1$d jam langkah dan %2$d malam tidur.</string>
+    <string name="restore_auth">Username atau password dashboard salah (401).</string>
+
     <string name="widget_steps">Langkah</string>
     <string name="widget_sleep">Tidur</string>
     <string name="widget_summary">Langkah dan tidur</string>
