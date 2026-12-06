@@ -69,6 +69,7 @@ class MainActivity : ComponentActivity() {
 private fun App(vm: MainViewModel, openBattery: () -> Unit) {
     var tab by rememberSaveable { mutableStateOf(Tab.Home) }
     var sleepRange by rememberSaveable { mutableStateOf(Range.Day) }
+    var sleepDay by rememberSaveable { mutableStateOf<LocalDate?>(null) } // null = last night
     var stepsRange by rememberSaveable { mutableStateOf(Range.Week) }
     var stepsDay by rememberSaveable { mutableStateOf<LocalDate?>(null) } // null = today, also after midnight
     LifecycleResumeEffect(Unit) { vm.refresh(); onPauseOrDispose {} }
@@ -107,7 +108,7 @@ private fun App(vm: MainViewModel, openBattery: () -> Unit) {
                 tab == Tab.Profile -> ProfileScreen(vm, requestPermission, openBattery)
                 s == null -> Unit // first load takes a few ms; an empty frame beats a spinner flash
                 tab == Tab.Home -> HomeScreen(vm, s, requestPermission, openBattery, { tab = Tab.Sleep }, { tab = Tab.Steps })
-                tab == Tab.Sleep -> SleepScreen(s, sleepRange) { sleepRange = it }
+                tab == Tab.Sleep -> SleepScreen(s, sleepRange, { sleepRange = it }, sleepDay ?: s.today, { sleepDay = it.takeIf { d -> d != s.today } })
                 else -> StepsScreen(s, stepsRange, { stepsRange = it }, stepsDay ?: s.today, { stepsDay = it.takeIf { d -> d != s.today } })
             }
         }

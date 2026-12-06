@@ -56,6 +56,7 @@
     <string name="sleep_avg">a night on average</string>
     <string name="sleep_durations">Sleep per night</string>
     <string name="sleep_goal_line">Goal %1$s a night</string>
+    <string name="tap_night">Tap a night for details · goal %1$s a night</string>
     <string name="avg_bedtime">Avg bedtime</string>
     <string name="avg_wake">Avg wake</string>
     <string name="goal_met">Goal met</string>

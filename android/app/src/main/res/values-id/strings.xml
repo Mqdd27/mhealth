@@ -56,6 +56,7 @@
     <string name="sleep_avg">rata-rata/malam</string>
     <string name="sleep_durations">Durasi tidur per malam</string>
     <string name="sleep_goal_line">Target %1$s/malam</string>
+    <string name="tap_night">Ketuk malam untuk detail · target %1$s/malam</string>
     <string name="avg_bedtime">Rata-rata tidur</string>
     <string name="avg_wake">Rata-rata bangun</string>
     <string name="goal_met">Capai target</string>

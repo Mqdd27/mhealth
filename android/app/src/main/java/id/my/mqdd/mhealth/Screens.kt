@@ -255,20 +255,25 @@ private fun TimeTile(icon: Int, time: String, label: String, modifier: Modifier)
 // ---------- 02 · Tidur ----------
 
 @Composable
-fun SleepScreen(s: Snapshot, range: Range, onRange: (Range) -> Unit) = Page {
+fun SleepScreen(s: Snapshot, range: Range, onRange: (Range) -> Unit, day: LocalDate, onDay: (LocalDate) -> Unit) = Page {
     val c = LocalContext.current
     RangePicker(range, onRange)
     val tint = MaterialTheme.colorScheme.tertiary
     if (range == Range.Day) {
-        val night = s.lastNight
+        // [day] is the morning the night ended on.
+        val night = s.nights.firstOrNull { it.first == day }?.second
+        DayPicker(
+            night?.let { nightDates(it, s.zone) } ?: pattern("EEEE, d MMMM").format(day),
+            canBack = day > s.nights.first().first, canForward = day < s.today, day, onDay,
+        )
         if (night == null) {
-            Hero(pattern("EEEE, d MMM").format(s.today), "–", null, null)
+            Hero(null, "–", null, null)
             SectionCard { Text(stringResource(R.string.sleep_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             return@Page
         }
         val score = sleepScore(night, s.sleepGoalMin)
         Hero(
-            nightDates(night, s.zone), fmtDuration(c, night.asleepMinutes), null,
+            null, fmtDuration(c, night.asleepMinutes), null,
             stringResource(R.string.sleep_hero_sub, fmtClock(night.start, s.zone), fmtClock(night.end, s.zone), score, scoreLabel(c, score)),
         )
         SectionCard {
@@ -298,7 +303,7 @@ fun SleepScreen(s: Snapshot, range: Range, onRange: (Range) -> Unit) = Page {
         stringResource(R.string.sleep_avg), null,
     )
     SectionCard {
-        CardTitle(stringResource(R.string.sleep_durations), stringResource(R.string.sleep_goal_line, fmtHours(c, s.sleepGoalMin)))
+        CardTitle(stringResource(R.string.sleep_durations), stringResource(R.string.tap_night, fmtHours(c, s.sleepGoalMin)))
         if (found.isEmpty()) Text(stringResource(R.string.no_nights), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         else {
             BarChart(
@@ -307,6 +312,7 @@ fun SleepScreen(s: Snapshot, range: Range, onRange: (Range) -> Unit) = Page {
                     Bar(dayLabel(date, i, n), m, if (n == 7 && night != null) hoursShort(c, m) else null, m >= s.sleepGoalMin, i == nights.lastIndex)
                 },
                 s.sleepGoalMin.toLong(), MaterialTheme.colorScheme.tertiary, MaterialTheme.colorScheme.tertiaryContainer,
+                onBarClick = { i -> onDay(nights[i].first); onRange(Range.Day) },
             )
             Legend {
                 LegendSquare(MaterialTheme.colorScheme.tertiary, stringResource(R.string.goal_met))
@@ -388,7 +394,7 @@ fun StepsScreen(s: Snapshot, range: Range, onRange: (Range) -> Unit, day: LocalD
         val isToday = day == s.today
         val minutes = s.minutesOn(day)
         val steps = minutes.values.sum()
-        DayPicker(day, canBack = day > s.days.first().first, canForward = !isToday, onDay)
+        DayPicker(pattern("EEEE, d MMMM").format(day), canBack = day > s.days.first().first, canForward = !isToday, day, onDay)
         Hero(null, fmtInt(steps), stringResource(if (isToday) R.string.steps_today_hero else R.string.unit_steps), null)
         DayProgress(s, if (isToday) stringResource(R.string.today) else pattern("EEEE").format(day), steps)
         val hourNow = if (isToday) java.time.LocalTime.now(s.zone).hour else -1
@@ -440,12 +446,12 @@ fun StepsScreen(s: Snapshot, range: Range, onRange: (Range) -> Unit, day: LocalD
 
 /** ‹ Jumat, 4 Des › — steps back through the stored history. */
 @Composable
-private fun DayPicker(day: LocalDate, canBack: Boolean, canForward: Boolean, onDay: (LocalDate) -> Unit) = Row(
+private fun DayPicker(label: String, canBack: Boolean, canForward: Boolean, day: LocalDate, onDay: (LocalDate) -> Unit) = Row(
     Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
 ) {
     IconButton({ onDay(day.minusDays(1)) }, enabled = canBack) { Icon(painterResource(R.drawable.ic_chevron_left), stringResource(R.string.prev_day)) }
     Text(
-        pattern("EEEE, d MMMM").format(day), Modifier.weight(1f), textAlign = TextAlign.Center,
+        label, Modifier.weight(1f), textAlign = TextAlign.Center,
         style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface,
     )
     IconButton({ onDay(day.plusDays(1)) }, enabled = canForward) { Icon(painterResource(R.drawable.ic_chevron_right), stringResource(R.string.next_day)) }
