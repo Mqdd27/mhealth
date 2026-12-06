@@ -72,6 +72,11 @@
     <string name="legend_below">Di bawah target</string>
     <string name="legend_now">Jam ini</string>
     <string name="legend_other">Jam lain</string>
+    <string name="tap_day">Ketuk hari untuk detail · target %1$s</string>
+    <string name="prev_day">Hari sebelumnya</string>
+    <string name="next_day">Hari berikutnya</string>
+    <string name="total_7">Total 7 hari</string>
+    <string name="total_30">Total 30 hari</string>
     <string name="total_steps">Total langkah</string>
     <string name="total_distance">Total jarak</string>
 

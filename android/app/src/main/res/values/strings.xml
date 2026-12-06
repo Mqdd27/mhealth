@@ -72,6 +72,11 @@
     <string name="legend_below">Below goal</string>
     <string name="legend_now">This hour</string>
     <string name="legend_other">Other hours</string>
+    <string name="tap_day">Tap a day for details · goal %1$s</string>
+    <string name="prev_day">Previous day</string>
+    <string name="next_day">Next day</string>
+    <string name="total_7">Total 7 days</string>
+    <string name="total_30">Total 30 days</string>
     <string name="total_steps">Total steps</string>
     <string name="total_distance">Total distance</string>
 

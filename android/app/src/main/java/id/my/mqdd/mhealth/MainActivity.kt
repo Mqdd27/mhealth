@@ -35,6 +35,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import java.time.LocalDate
 
 enum class Tab(val label: Int, val icon: Int) {
     Home(R.string.nav_home, R.drawable.ic_home),
@@ -69,6 +70,7 @@ private fun App(vm: MainViewModel, openBattery: () -> Unit) {
     var tab by rememberSaveable { mutableStateOf(Tab.Home) }
     var sleepRange by rememberSaveable { mutableStateOf(Range.Day) }
     var stepsRange by rememberSaveable { mutableStateOf(Range.Week) }
+    var stepsDay by rememberSaveable { mutableStateOf<LocalDate?>(null) } // null = today, also after midnight
     LifecycleResumeEffect(Unit) { vm.refresh(); onPauseOrDispose {} }
 
     val perms = buildList {
@@ -106,7 +108,7 @@ private fun App(vm: MainViewModel, openBattery: () -> Unit) {
                 s == null -> Unit // first load takes a few ms; an empty frame beats a spinner flash
                 tab == Tab.Home -> HomeScreen(vm, s, requestPermission, openBattery, { tab = Tab.Sleep }, { tab = Tab.Steps })
                 tab == Tab.Sleep -> SleepScreen(s, sleepRange) { sleepRange = it }
-                else -> StepsScreen(s, stepsRange) { stepsRange = it }
+                else -> StepsScreen(s, stepsRange, { stepsRange = it }, stepsDay ?: s.today, { stepsDay = it.takeIf { d -> d != s.today } })
             }
         }
     }

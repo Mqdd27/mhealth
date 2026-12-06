@@ -21,7 +21,14 @@ data class Snapshot(
     val days: List<Pair<LocalDate, Long>>,
     /** Keyed by the morning the night ended on. */
     val nights: List<Pair<LocalDate, Night?>>,
+    /** Epoch minute → steps over the whole history, for any day's detail. */
+    val minutes: Map<Long, Long>,
 ) {
+    fun minutesOn(day: LocalDate): Map<Long, Long> {
+        val a = day.atStartOfDay(zone).toEpochSecond() / 60
+        val b = day.plusDays(1).atStartOfDay(zone).toEpochSecond() / 60
+        return minutes.filterKeys { it in a until b }
+    }
     val lastNight: Night? get() = nights.last().second
     fun km(steps: Long) = distanceKm(steps, heightCm)
     fun kcal(steps: Long) = kcal(steps, weightKg)
@@ -49,6 +56,7 @@ fun loadSnapshot(context: Context, now: Instant = Instant.now()): Snapshot {
         heightCm = s.heightCm, weightKg = s.weightKg,
         stepsToday = todayMinutes.values.sum(), activeMinToday = activeMinutes(todayMinutes), updatedAt = store.lastStepAt,
         hoursToday = hoursOf(todayMinutes, today, zone), days = dailyTotals(minutes, today, HISTORY_DAYS, zone), nights = nights,
+        minutes = minutes,
     )
 }
 

@@ -5,6 +5,7 @@ import android.os.Build
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
@@ -142,14 +144,19 @@ data class Bar(val label: String, val value: Long, val valueLabel: String?, val 
  * the current bar has a bold label.
  */
 @Composable
-fun BarChart(bars: List<Bar>, goal: Long, strong: Color, weak: Color, modifier: Modifier = Modifier, plotHeight: Dp = 143.dp) {
+fun BarChart(
+    bars: List<Bar>, goal: Long, strong: Color, weak: Color, modifier: Modifier = Modifier, plotHeight: Dp = 143.dp,
+    onBarClick: ((Int) -> Unit)? = null,
+) {
     val max = maxOf(goal, bars.maxOfOrNull { it.value } ?: 0L, 1L).toFloat()
     val outline = MaterialTheme.colorScheme.outline
     val thin = bars.size > 10
     Box(modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().align(Alignment.BottomStart), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
-            bars.forEach { b ->
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            bars.forEachIndexed { i, b ->
+                // Each bar owns an equal slot, so even a 6dp bar in the month view has a full-width tap area.
+                val slot = Modifier.weight(1f).then(if (onBarClick != null) Modifier.clip(RoundedCornerShape(8.dp)).clickable { onBarClick(i) } else Modifier)
+                Column(slot, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     if (b.valueLabel != null) Text(
                         b.valueLabel, style = MaterialTheme.typography.labelSmall,
                         color = if (b.current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
@@ -161,7 +168,7 @@ fun BarChart(bars: List<Bar>, goal: Long, strong: Color, weak: Color, modifier: 
                             .background(if (b.strong) strong else weak)
                     )
                     Text(
-                        b.label, Modifier.height(20.dp), maxLines = 1, textAlign = TextAlign.Center,
+                        b.label, Modifier.height(20.dp).wrapContentWidth(unbounded = true), maxLines = 1, textAlign = TextAlign.Center,
                         style = if (b.current) MaterialTheme.typography.labelLarge else MaterialTheme.typography.labelMedium,
                         fontWeight = if (b.current) FontWeight.Medium else null,
                         color = if (b.current) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,

@@ -91,10 +91,10 @@ private fun RangePicker(range: Range, onChange: (Range) -> Unit) {
 
 /** Big number with a label next to it on the same baseline. */
 @Composable
-private fun Hero(caption: String, value: String, unit: String?, sub: String?) = Column(
+private fun Hero(caption: String?, value: String, unit: String?, sub: String?) = Column(
     Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp),
 ) {
-    Text(caption, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    if (caption != null) Text(caption, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(value, Modifier.alignByBaseline(), style = MaterialTheme.typography.displayMedium, color = MaterialTheme.colorScheme.onSurface)
         if (unit != null) Text(unit, Modifier.alignByBaseline(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -377,7 +377,7 @@ private fun Hypnogram(night: Night, zone: ZoneId) = BoxWithConstraints(Modifier.
 // ---------- 03 · Langkah ----------
 
 @Composable
-fun StepsScreen(s: Snapshot, range: Range, onRange: (Range) -> Unit) = Page {
+fun StepsScreen(s: Snapshot, range: Range, onRange: (Range) -> Unit, day: LocalDate, onDay: (LocalDate) -> Unit) = Page {
     val c = LocalContext.current
     RangePicker(range, onRange)
     val tint = MaterialTheme.colorScheme.primary
@@ -385,24 +385,28 @@ fun StepsScreen(s: Snapshot, range: Range, onRange: (Range) -> Unit) = Page {
     val weak = MaterialTheme.colorScheme.primaryContainer
 
     if (range == Range.Day) {
-        Hero(pattern("EEEE, d MMM").format(s.today), fmtInt(s.stepsToday), stringResource(R.string.steps_today_hero), null)
-        TodayProgress(s)
-        val hourNow = java.time.LocalTime.now(s.zone).hour
+        val isToday = day == s.today
+        val minutes = s.minutesOn(day)
+        val steps = minutes.values.sum()
+        DayPicker(day, canBack = day > s.days.first().first, canForward = !isToday, onDay)
+        Hero(null, fmtInt(steps), stringResource(if (isToday) R.string.steps_today_hero else R.string.unit_steps), null)
+        DayProgress(s, if (isToday) stringResource(R.string.today) else pattern("EEEE").format(day), steps)
+        val hourNow = if (isToday) java.time.LocalTime.now(s.zone).hour else -1
         SectionCard {
             CardTitle(stringResource(R.string.per_hour), null)
             BarChart(
-                s.hoursToday.mapIndexed { h, v -> Bar(if (h % 6 == 0) "%02d".format(h) else "", v, null, h == hourNow, false) },
+                hoursOf(minutes, day, s.zone).mapIndexed { h, v -> Bar(if (h % 6 == 0) "%02d".format(h) else "", v, null, !isToday || h == hourNow, false) },
                 0, strong, weak,
             )
-            Legend {
+            if (isToday) Legend {
                 LegendSquare(strong, stringResource(R.string.legend_now))
                 LegendSquare(weak, stringResource(R.string.legend_other))
             }
         }
         StatRow {
-            StatTile(R.drawable.ic_walk, fmtInt(s.stepsToday), stringResource(R.string.total_steps), tint, Modifier.weight(1f))
-            StatTile(R.drawable.ic_straighten, stringResource(R.string.unit_km, fmtKm(s.km(s.stepsToday))), stringResource(R.string.distance), tint, Modifier.weight(1f))
-            StatTile(R.drawable.ic_schedule, stringResource(R.string.unit_min, s.activeMinToday), stringResource(R.string.active_min), tint, Modifier.weight(1f))
+            StatTile(R.drawable.ic_straighten, stringResource(R.string.unit_km, fmtKm(s.km(steps))), stringResource(R.string.distance), tint, Modifier.weight(1f))
+            StatTile(R.drawable.ic_bolt, stringResource(R.string.unit_kcal, fmtInt(s.kcal(steps))), stringResource(R.string.calories), tint, Modifier.weight(1f))
+            StatTile(R.drawable.ic_schedule, stringResource(R.string.unit_min, activeMinutes(minutes)), stringResource(R.string.active_min), tint, Modifier.weight(1f))
         }
         return@Page
     }
@@ -411,15 +415,16 @@ fun StepsScreen(s: Snapshot, range: Range, onRange: (Range) -> Unit) = Page {
     val days = s.days.takeLast(n)
     val total = days.sumOf { it.second }
     Hero(dateRange(days.first().first, days.last().first), fmtInt(total / n), stringResource(R.string.steps_avg), null)
-    TodayProgress(s)
+    DayProgress(s, stringResource(R.string.today), s.stepsToday)
     SectionCard {
-        CardTitle(stringResource(if (n == 7) R.string.last_7 else R.string.last_30), stringResource(R.string.goal_per_day, fmtInt(s.stepGoal.toLong())))
+        CardTitle(stringResource(if (n == 7) R.string.last_7 else R.string.last_30), stringResource(R.string.tap_day, fmtInt(s.stepGoal.toLong())))
         BarChart(
             days.mapIndexed { i, (date, v) ->
                 val today = i == days.lastIndex
                 Bar(dayLabel(date, i, n), v, if (n == 7) fmtK(v) else null, v >= s.stepGoal || today, today)
             },
             s.stepGoal.toLong(), strong, weak,
+            onBarClick = { i -> onDay(days[i].first); onRange(Range.Day) },
         )
         Legend {
             LegendSquare(strong, stringResource(R.string.legend_met))
@@ -427,20 +432,33 @@ fun StepsScreen(s: Snapshot, range: Range, onRange: (Range) -> Unit) = Page {
         }
     }
     StatRow {
-        StatTile(R.drawable.ic_walk, fmtInt(total), stringResource(R.string.total_steps), tint, Modifier.weight(1f))
+        StatTile(R.drawable.ic_walk, fmtInt(total), stringResource(if (n == 7) R.string.total_7 else R.string.total_30), tint, Modifier.weight(1f))
         StatTile(R.drawable.ic_straighten, stringResource(R.string.unit_km, fmtKm(s.km(total))), stringResource(R.string.total_distance), tint, Modifier.weight(1f))
         StatTile(R.drawable.ic_flag, "${days.count { it.second >= s.stepGoal }}/$n", stringResource(R.string.goal_met), tint, Modifier.weight(1f))
     }
 }
 
+/** ‹ Jumat, 4 Des › — steps back through the stored history. */
 @Composable
-private fun TodayProgress(s: Snapshot) = SectionCard(gap = 10.dp) {
+private fun DayPicker(day: LocalDate, canBack: Boolean, canForward: Boolean, onDay: (LocalDate) -> Unit) = Row(
+    Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+) {
+    IconButton({ onDay(day.minusDays(1)) }, enabled = canBack) { Icon(painterResource(R.drawable.ic_chevron_left), stringResource(R.string.prev_day)) }
+    Text(
+        pattern("EEEE, d MMMM").format(day), Modifier.weight(1f), textAlign = TextAlign.Center,
+        style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface,
+    )
+    IconButton({ onDay(day.plusDays(1)) }, enabled = canForward) { Icon(painterResource(R.drawable.ic_chevron_right), stringResource(R.string.next_day)) }
+}
+
+@Composable
+private fun DayProgress(s: Snapshot, title: String, steps: Long) = SectionCard(gap = 10.dp) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.today), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-        Text("${fmtInt(s.stepsToday)} / ${fmtInt(s.stepGoal.toLong())}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+        Text("${fmtInt(steps)} / ${fmtInt(s.stepGoal.toLong())}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
     }
-    ProgressLine(s.progress)
-    val left = s.stepGoal - s.stepsToday
+    ProgressLine((steps.toFloat() / s.stepGoal).coerceIn(0f, 1f))
+    val left = s.stepGoal - steps
     Text(
         if (left > 0) stringResource(R.string.steps_left_long, fmtInt(left)) else stringResource(R.string.goal_reached),
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
